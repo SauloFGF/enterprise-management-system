@@ -237,13 +237,14 @@ Foundation
 
 ```text
 backend/
-├── EnterpriseManagement.sln
+├── EnterpriseManagement.slnx
 └── src/
     ├── EnterpriseManagement.Api
     ├── EnterpriseManagement.Application
     ├── EnterpriseManagement.Domain
     ├── EnterpriseManagement.Infrastructure
-    └── EnterpriseManagement.Shared
+    ├── EnterpriseManagement.Shared
+    └── EnterpriseManagement.Tests
 ```
 
 # Estrutura Frontend
