@@ -1,9 +1,7 @@
 # Engineering Backlog — Sistema de Gestão Empresarial
 
-> **Comando executado:** `/backlog`  
-> **Data do assessment:** 24/09/2026  
 > **Fonte de verdade:** `Especificacao_Sistema_Gestao_Empresarial.md`  
-> **Modo:** planejamento; nenhuma implementação de código foi realizada.
+> **Andamento atual e próxima tarefa:** [STATUS.md](STATUS.md)
 
 ## 1. Product Context
 
@@ -27,80 +25,40 @@ A stack definida é React + TypeScript no frontend e .NET + Entity Framework Cor
 - Partial implementation receives only the tasks needed to complete or validate it.
 - A task is not complete without evidence and verification.
 
-## 2. Current Repository Assessment
+## 2. Current State
 
-### 2.1 Repository inventory
+O retrato do repositório fica em [STATUS.md](STATUS.md), atualizado depois de cada commit. O levantamento inicial, de 24/09/2026, saiu daqui porque o projeto já avançou.
 
-| Área                                     | Evidência atual                                                             | Estado                                            |
-| ---------------------------------------- | --------------------------------------------------------------------------- | ------------------------------------------------- |
-| Backend                                  | `backend/EnterpriseManagement.slnx` e cinco projetos `.csproj`              | Estrutura existente; sem implementação de negócio |
-| API                                      | `Program.cs` com OpenAPI, HTTPS redirection e `/weatherforecast`            | Host de template; nenhum endpoint do MVP          |
-| Domain/Application/Infrastructure/Shared | Apenas manifests de projeto                                                 | Sem entidades, regras, DbContext ou adapters      |
-| Banco                                    | Nenhum pacote EF Core/Npgsql, connection string, migration ou seed          | Não iniciado                                      |
-| Frontend                                 | Vite + React + TypeScript; `App.tsx` renderiza somente um título            | Shell parcial                                     |
-| Rotas/UI                                 | `src/routes/index.tsx` retorna `null`; não há pages, layouts ou componentes | Não iniciado                                      |
-| API client                               | `src/services/http.ts` está vazio                                           | Não iniciado                                      |
-| Autenticação                             | Nenhum JWT, BCrypt, refresh token ou middleware                             | Não iniciado                                      |
-| Autorização                              | Nenhuma policy, role guard ou endpoint protegido                            | Não iniciado                                      |
-| Testes                                   | Nenhum xUnit, integração, Vitest, RTL ou Playwright                         | Não iniciado                                      |
-| CI/CD                                    | `.github` é um arquivo placeholder, não um diretório de workflows           | Não iniciado                                      |
-| Documentação                             | README e architecture genéricos; discovery/planning vazios                  | Parcial                                           |
-| Decisões                                 | `docs/decisions/README.md` e DEC-001 a DEC-024                              | Aprovadas                                         |
-| Ambiente                                 | `appsettings.json` sem banco/JWT; sem `.env.example`                        | Parcial                                           |
+Situação das tarefas usada neste documento:
 
-### 2.2 Baseline validation
+- `DONE`: critérios de aceite conferidos.
+- `DOING`: tarefa atual.
+- `PARTIAL`: já existe código, mas faltam critérios de aceite.
+- `READY`: pode começar.
+- `BLOCKED`: depende de outra tarefa.
 
-Comandos executados durante o assessment, sem alteração de dados:
+## 3. Specification and Related Tasks
 
-| Comando                                                                           | Resultado                   | Interpretação                                            |
-| --------------------------------------------------------------------------------- | --------------------------- | -------------------------------------------------------- |
-| `dotnet build EnterpriseManagement.slnx --no-restore`                             | PASS com 1 warning          | Build do scaffold; não comprova funcionalidades          |
-| `dotnet test EnterpriseManagement.slnx --no-restore`                              | Exit 0, sem saída de testes | Não existem projetos de teste; não é aprovação de testes |
-| `npm run lint`                                                                    | PASS                        | Lint do scaffold não falhou                              |
-| `npm run build`                                                                   | PASS com warning            | Vite avisou sobre `__dirname` no config                  |
-| `npm audit --audit-level=high`                                                    | FAIL                        | Finding alto em `fast-uri` transitivo                    |
-| `dotnet list EnterpriseManagement.slnx package --vulnerable --include-transitive` | FAIL/warning                | Finding alto em `Microsoft.OpenApi 2.0.0`                |
-
-O build e o lint do frontend não representam aceite de produto. O backend compila porque o template não contém ainda as funcionalidades do MVP.
-
-**Validação adicional do documento:** `npx prettier --check ..\docs\DEVELOPMENT_BACKLOG.md ..\docs\decisions\*.md` foi executado após a geração e após a aprovação das decisões; todos os arquivos foram considerados formatados pelo Prettier. Não existe script Markdown no `package.json`; esta validação cobre apenas formatação do documento.
-
-### 2.3 Divergences and risks found
-
-1. A especificação menciona `EnterpriseManagement.sln`; o repositório usa `EnterpriseManagement.slnx`.
-2. O repositório contém a estrutura de pastas, mas não a estrutura funcional do frontend.
-3. O backend contém apenas o endpoint de template `/weatherforecast`.
-4. O soft delete é aprovado, mas apenas `User` lista `IsDeleted`; o escopo para as demais entidades precisa ser decidido.
-5. A especificação não define DTOs, envelope de erro, paginação, filtros, precisão monetária ou transições de pedido.
-6. Não há estratégia de teste, banco de teste, CI/CD ou destino de release.
-7. Não há `global.json`, `.nvmrc` ou `engines` para fixar o toolchain.
-8. O frontend usa metadados de template (`react-ts`, `0.0.0`) e não declara `strict: true` no `tsconfig.app.json`.
-9. `eslint-config-prettier` está instalado, mas não está integrado explicitamente à configuração.
-10. Existem findings de dependências que precisam de tratamento ou decisão formal.
-11. As lacunas de especificação foram registradas e aprovadas em `docs/decisions/`; nenhuma decisão está bloqueando TASK-002.
-
-## 3. Specification vs Current Implementation
-
-| Área                 | Especificação                                     | Estado atual                                  | Gap                   | Trabalho necessário                                                                       |
-| -------------------- | ------------------------------------------------- | --------------------------------------------- | --------------------- | ----------------------------------------------------------------------------------------- |
-| Stack                | React, TypeScript, .NET, EF Core, PostgreSQL      | Dependências e scaffold existem; EF/banco não | PARTIALLY_IMPLEMENTED | TASK-002, TASK-003, TASK-012, TASK-013                                                    |
-| Arquitetura backend  | Cinco projetos com responsabilidades              | Projetos existem, mas estão vazios            | PARTIALLY_IMPLEMENTED | TASK-006 a TASK-011                                                                       |
-| Arquitetura frontend | Estrutura de pastas e SPA                         | Apenas `App`, `routes` vazio e `http` vazio   | PARTIALLY_IMPLEMENTED | TASK-012, TASK-013                                                                        |
-| Usuários             | CRUD                                              | Nenhum código ou tela                         | NOT_STARTED           | TASK-026 a TASK-030                                                                       |
-| Clientes PF/PJ       | CRUD, filtros e paginação                         | Nenhum código ou tela                         | NOT_STARTED           | TASK-031 a TASK-035                                                                       |
-| Produtos             | CRUD sem estoque                                  | Nenhum código ou tela                         | NOT_STARTED           | TASK-036 a TASK-040                                                                       |
-| Pedidos              | Itens, total e três status                        | Nenhum código ou tela                         | NOT_STARTED           | TASK-041 a TASK-047                                                                       |
-| Dashboard            | Cards/indicadores                                 | Nenhum endpoint ou tela                       | NOT_STARTED           | TASK-048 a TASK-051                                                                       |
-| JWT                  | 15 minutos; claims `sub`, `email`, `role`         | Ausente                                       | NOT_STARTED           | TASK-017, TASK-022, TASK-025                                                              |
-| Refresh token        | Sete dias, persistido e revogável                 | Ausente                                       | NOT_STARTED           | TASK-019 a TASK-021, TASK-025                                                             |
-| RBAC                 | ADMIN e OPERATOR com matriz definida              | Ausente                                       | NOT_STARTED           | TASK-022, TASK-028, TASK-033, TASK-038, TASK-045, TASK-049                                |
-| Paginação/filtros    | Diferenciais do produto                           | Contratos ausentes                            | NOT_STARTED           | TASK-004 e tasks de consulta/UI                                                           |
-| Soft delete          | Exclusão lógica                                   | Nenhum filtro ou delete behavior              | NOT_STARTED           | DEC-004, TASK-010, TASK-011                                                               |
-| Segurança            | BCrypt, JWT, HTTPS, CORS, rate limit, headers     | Apenas HTTPS redirection parcial              | PARTIALLY_IMPLEMENTED | TASK-005, TASK-016 a TASK-023, TASK-055                                                   |
-| Testes               | xUnit, integração, Vitest, RTL, Playwright        | Ausentes                                      | NOT_STARTED           | TASK-014, TASK-015, TASK-025, TASK-030, TASK-035, TASK-040, TASK-047, TASK-051 a TASK-054 |
-| Documentação         | Setup, API, arquitetura, decisões e release       | Incompleta                                    | PARTIALLY_IMPLEMENTED | TASK-056, TASK-057, TASK-059                                                              |
-| CI/CD                | Critérios globais de build/testes/lint            | Nenhum workflow                               | NOT_STARTED           | DEC-021, TASK-059                                                                         |
-| Release              | Build, testes, lint, segurança, docs e publicação | Não pronto                                    | NOT_STARTED           | TASK-055, TASK-059, TASK-060                                                              |
+| Área | Especificação | Trabalho necessário |
+| --- | --- | --- |
+| Stack | React, TypeScript, .NET, EF Core, PostgreSQL | TASK-002, TASK-003, TASK-012, TASK-013 |
+| Arquitetura backend | Cinco projetos com responsabilidades | TASK-006 a TASK-011 |
+| Arquitetura frontend | Estrutura de pastas e SPA | TASK-012, TASK-013 |
+| Usuários | CRUD | TASK-026 a TASK-030 |
+| Clientes PF/PJ | CRUD, filtros e paginação | TASK-031 a TASK-035 |
+| Produtos | CRUD sem estoque | TASK-036 a TASK-040 |
+| Pedidos | Itens, total e três status | TASK-041 a TASK-047 |
+| Dashboard | Cards/indicadores | TASK-048 a TASK-051 |
+| JWT | 15 minutos; claims `sub`, `email`, `role` | TASK-017, TASK-022, TASK-025 |
+| Refresh token | Sete dias, persistido e revogável | TASK-019 a TASK-021, TASK-025 |
+| RBAC | ADMIN e OPERATOR com matriz definida | TASK-022, TASK-028, TASK-033, TASK-038, TASK-045, TASK-049 |
+| Paginação/filtros | Diferenciais do produto | TASK-004 e tasks de consulta/UI |
+| Soft delete | Exclusão lógica | DEC-004, TASK-010, TASK-011 |
+| Segurança | BCrypt, JWT, HTTPS, CORS, rate limit, headers | TASK-005, TASK-016 a TASK-023, TASK-055 |
+| Testes | xUnit, integração, Vitest, RTL, Playwright | TASK-014, TASK-015, TASK-025, TASK-030, TASK-035, TASK-040, TASK-047, TASK-051 a TASK-054 |
+| Documentação | Setup, API, arquitetura, decisões e release | TASK-056, TASK-057, TASK-059 |
+| CI/CD | Critérios globais de build/testes/lint | DEC-021, TASK-059 |
+| Release | Build, testes, lint, segurança, docs e publicação | TASK-055, TASK-059, TASK-060 |
 
 ## 4. Product Scope and Non-Goals
 
@@ -121,7 +79,7 @@ O build e o lint do frontend não representam aceite de produto. O backend compi
 - Pagamentos, frete, emissão fiscal, BI e integrações não mencionados na especificação.
 - Novos roles, novos status ou permissões por ação sem decisão.
 - Exclusão física quando o fluxo aprovado for soft delete.
-- Docker, provider de cloud e plataforma de release sem decisão.
+- Provider de cloud e plataforma de publicação sem decisão. Docker é usado só em desenvolvimento e testes (DEC-020).
 
 ## 5. Architecture Guardrails
 
@@ -150,8 +108,8 @@ Shared deve conter apenas contratos realmente compartilhados.
 
 | Epic     | Nome                      | Estado  | Resultado esperado                                               |
 | -------- | ------------------------- | ------- | ---------------------------------------------------------------- |
-| EPIC-001 | Foundation                | READY   | Base reproduzível, configuração, domínio, banco e frontend shell |
-| EPIC-002 | Authentication & Security | BLOCKED | Login, JWT, refresh/logout, RBAC e controles de segurança        |
+| EPIC-001 | Foundation                | DOING   | Base reproduzível, configuração, domínio, banco e frontend shell |
+| EPIC-002 | Authentication & Security | PARTIAL | Login, JWT, refresh/logout, RBAC e controles de segurança        |
 | EPIC-003 | User Management           | BLOCKED | CRUD de usuários para ADMIN                                      |
 | EPIC-004 | Client Management         | BLOCKED | CRUD de clientes PF/PJ                                           |
 | EPIC-005 | Product Management        | BLOCKED | CRUD de produtos sem estoque                                     |
@@ -229,23 +187,23 @@ Shared deve conter apenas contratos realmente compartilhados.
 | ID       | Task                                              | Status  | Size | Depends on                                                                     |
 | -------- | ------------------------------------------------- | ------- | ---- | ------------------------------------------------------------------------------ |
 | TASK-001 | Consolidar baseline e decisões bloqueadoras       | DONE    | S    | —                                                                              |
-| TASK-002 | Configurar packages e ambiente do backend         | READY   | M    | TASK-001, DEC-011, DEC-014, DEC-015, DEC-016, DEC-022, DEC-023                 |
-| TASK-003 | Registrar EF Core e Npgsql no backend             | BLOCKED | S    | TASK-002, DEC-019, DEC-022, DEC-023                                            |
+| TASK-002 | Configurar packages e ambiente do backend         | DOING   | M    | TASK-001, DEC-011, DEC-014, DEC-015, DEC-016, DEC-022, DEC-023                 |
+| TASK-003 | Registrar EF Core e Npgsql no backend             | PARTIAL | S    | TASK-002, DEC-019, DEC-022, DEC-023                                            |
 | TASK-004 | Definir contratos comuns de API                   | READY   | M    | TASK-001, DEC-001, DEC-002, DEC-003                                            |
 | TASK-005 | Configurar pipeline HTTP e segurança transversal  | BLOCKED | M    | TASK-002, TASK-003, DEC-001, DEC-014, DEC-015, DEC-016, DEC-024                |
-| TASK-006 | Criar entidade User e roles                       | READY   | S    | TASK-001, DEC-003, DEC-004, DEC-010                                            |
+| TASK-006 | Criar entidade User e roles                       | PARTIAL | S    | TASK-001, DEC-003, DEC-004, DEC-010                                            |
 | TASK-007 | Criar entidade Client PF/PJ                       | READY   | S    | TASK-001, DEC-003, DEC-004, DEC-006                                            |
 | TASK-008 | Criar entidade Product sem estoque                | READY   | S    | TASK-001, DEC-003, DEC-004, DEC-007                                            |
 | TASK-009 | Criar entidades Order e OrderItem                 | READY   | M    | TASK-001, DEC-003, DEC-004, DEC-008, DEC-009                                   |
-| TASK-010 | Configurar DbContext e relacionamentos            | BLOCKED | M    | TASK-003, TASK-006 a TASK-009, DEC-004, DEC-005                                |
-| TASK-011 | Criar migration e seed aprovados                  | BLOCKED | M    | TASK-010, DEC-010, DEC-020, DEC-023                                            |
+| TASK-010 | Configurar DbContext e relacionamentos            | PARTIAL | M    | TASK-003, TASK-006 a TASK-009, DEC-004, DEC-005                                |
+| TASK-011 | Criar migration e seed aprovados                  | PARTIAL | M    | TASK-010, DEC-010, DEC-020, DEC-023                                            |
 | TASK-012 | Completar shell e providers da SPA                | READY   | M    | TASK-001, DEC-018, DEC-022                                                     |
 | TASK-013 | Criar API client e tratamento de erros            | BLOCKED | S    | TASK-004, DEC-001, DEC-013                                                     |
-| TASK-014 | Criar infraestrutura de testes backend            | READY   | M    | TASK-001, DEC-020, DEC-021, DEC-022                                            |
+| TASK-014 | Criar infraestrutura de testes backend            | PARTIAL | M    | TASK-001, DEC-020, DEC-021, DEC-022                                            |
 | TASK-015 | Criar infraestrutura Vitest/RTL e Playwright      | READY   | M    | TASK-001, DEC-020, DEC-021, DEC-022                                            |
-| TASK-016 | Implementar BCrypt password hasher                | BLOCKED | S    | TASK-002, DEC-010                                                              |
-| TASK-017 | Configurar serviço JWT e claims                   | BLOCKED | M    | TASK-002, DEC-011                                                              |
-| TASK-018 | Implementar login no backend                      | BLOCKED | M    | TASK-004, TASK-010, TASK-016, TASK-017, DEC-003, DEC-010                       |
+| TASK-016 | Implementar BCrypt password hasher                | PARTIAL | S    | TASK-002, DEC-010                                                              |
+| TASK-017 | Configurar serviço JWT e claims                   | PARTIAL | M    | TASK-002, DEC-011                                                              |
+| TASK-018 | Implementar login no backend                      | PARTIAL | M    | TASK-004, TASK-010, TASK-016, TASK-017, DEC-003, DEC-010                       |
 | TASK-019 | Implementar persistência e ciclo do refresh token | BLOCKED | M    | TASK-006, TASK-010, DEC-012                                                    |
 | TASK-020 | Implementar endpoint de refresh                   | BLOCKED | S    | TASK-004, TASK-019                                                             |
 | TASK-021 | Implementar logout e revogação                    | BLOCKED | S    | TASK-019, TASK-023, DEC-012                                                    |
@@ -290,7 +248,7 @@ Shared deve conter apenas contratos realmente compartilhados.
 | TASK-060 | Fechar rastreabilidade e readiness                | BLOCKED | S    | TASK-059                                                                       |
 
 **Current task:** `TASK-002`  
-**Next READY task:** `TASK-002`  
+**Next task:** `TASK-014`  
 **Current epic:** EPIC-001 — Foundation  
 **Current feature:** FEAT-001.2 — Backend configuration
 
@@ -382,7 +340,7 @@ TASK-002 — Configurar packages e ambiente do backend, após a aprovação das 
 
 # TASK-002 — Configurar packages e ambiente do backend
 
-STATUS: READY
+STATUS: DOING
 
 EPIC: EPIC-001
 
@@ -394,7 +352,7 @@ DEPENDS ON: TASK-001, DEC-011, DEC-014, DEC-015, DEC-016, DEC-022, DEC-023
 
 ## CONTEXTO
 
-Os cinco projetos .NET já existem, mas não possuem as packages de EF Core, Npgsql, autenticação, hashing ou configuração externa. A aplicação também não possui uma fonte segura para connection string, chaves JWT e limites de segurança.
+As packages de EF Core, Npgsql, JWT e BCrypt e as classes de configuração já existem. Falta alinhar as variáveis do seed, revisar a auditoria de dependências e registrar o resultado do build.
 
 ## OBJETIVO
 
@@ -473,7 +431,7 @@ TASK-003 — Registrar EF Core e Npgsql no backend.
 
 # TASK-003 — Registrar EF Core e Npgsql no backend
 
-STATUS: BLOCKED
+STATUS: PARTIAL
 
 EPIC: EPIC-001
 
@@ -485,7 +443,7 @@ DEPENDS ON: TASK-002, DEC-019, DEC-022, DEC-023
 
 ## CONTEXTO
 
-O backend possui a solução e os projetos, mas não possui registro de EF Core, Npgsql ou `DbContext`. A camada Infrastructure é o local adequado para a integração de persistência.
+O `ApplicationDbContext` já está em Infrastructure e registrado no `Api` com Npgsql. Falta o teste que confirma o registro.
 
 ## OBJETIVO
 
@@ -498,7 +456,7 @@ Registrar as packages de persistência e o `DbContext` no container de DI, sem c
 3. Registrar o contexto no `Api` usando a connection string de ambiente.
 4. Configurar design-time factory se necessária para migrations.
 5. Criar teste de registro e resolução do contexto.
-6. Não registrar entidades de negócio antes da TASK-006 a TASK-009.
+6. Manter apenas `User` no contexto até as tarefas TASK-007 a TASK-009.
 
 ## ONDE TRABALHAR
 
@@ -508,8 +466,8 @@ Registrar as packages de persistência e o `DbContext` no container de DI, sem c
 
 ## NÃO FAÇA
 
-- Não criar tabelas ou migrations nesta task.
-- Não adicionar entities de negócio.
+- Não criar novas tabelas ou migrations nesta task.
+- Não adicionar outras entidades de negócio.
 - Não usar InMemory ou SQLite como substituto silencioso do PostgreSQL.
 
 ## REGRAS TÉCNICAS
@@ -523,7 +481,7 @@ Registrar as packages de persistência e o `DbContext` no container de DI, sem c
 - [ ] `DbContext` é resolvido pelo container de DI.
 - [ ] Provider e conexão podem ser configurados por ambiente.
 - [ ] Build e teste de registro passam.
-- [ ] Nenhuma entidade de negócio foi adicionada prematuramente.
+- [ ] Nenhuma entidade além de `User` foi adicionada antes da sua tarefa.
 
 ## TESTES OBRIGATÓRIOS
 
@@ -651,7 +609,7 @@ DEPENDS ON: TASK-002, TASK-003, DEC-001, DEC-014, DEC-015, DEC-016, DEC-024
 
 ## CONTEXTO
 
-`Program.cs` ainda contém o template com `/weatherforecast`. O pipeline não possui CORS, rate limiting, headers de segurança ou exception handling padronizado.
+As opções de CORS, rate limit e headers já são lidas da configuração, mas ainda não são aplicadas no pipeline. Também falta o tratamento de erro padronizado.
 
 ## OBJETIVO
 
@@ -665,8 +623,7 @@ Configurar o host para que endpoints futuros utilizem um pipeline coerente, segu
 4. Configurar rate limiting conforme DEC-015.
 5. Configurar headers de segurança conforme DEC-016.
 6. Registrar exception handler e logging sem dados sensíveis.
-7. Remover ou substituir o endpoint de template que não pertence ao MVP.
-8. Manter OpenAPI conforme a decisão de documentação.
+7. Manter OpenAPI conforme a decisão de documentação.
 
 ## ONDE TRABALHAR
 
@@ -693,7 +650,6 @@ Configurar o host para que endpoints futuros utilizem um pipeline coerente, segu
 - [ ] CORS rejeita origem não aprovada.
 - [ ] Rate limiting está aplicado conforme decisão.
 - [ ] Headers são retornados conforme decisão.
-- [ ] `/weatherforecast` não é tratado como endpoint do produto.
 
 ## TESTES OBRIGATÓRIOS
 
@@ -727,7 +683,7 @@ TASK-006 — Criar entidade User e roles.
 
 # TASK-006 — Criar entidade User e roles
 
-STATUS: READY
+STATUS: PARTIAL
 
 EPIC: EPIC-001
 
@@ -739,7 +695,7 @@ DEPENDS ON: TASK-001, DEC-003, DEC-004, DEC-010
 
 ## CONTEXTO
 
-A especificação define User com `Id`, `Name`, `Email`, `PasswordHash`, `Role`, `RefreshToken`, `RefreshTokenExpiresAt`, `IsDeleted`, `CreatedAt` e `UpdatedAt`. Não define email unique, password policy ou regras do último administrador.
+A especificação define User com `Id`, `Name`, `Email`, `PasswordHash`, `Role`, `RefreshToken`, `RefreshTokenExpiresAt`, `IsDeleted`, `CreatedAt` e `UpdatedAt`. Email único, política de senha e proteção do último ADMIN estão definidos na DEC-010. A entidade já existe, e a role ainda é um texto livre.
 
 ## OBJETIVO
 
@@ -761,7 +717,7 @@ Criar a entidade de domínio e os enums de role sem adicionar campos não aprova
 
 - Não mapear EF Core nesta task.
 - Não criar migration.
-- Não inventar unique constraint, password policy ou último admin.
+- Seguir a DEC-010 para email único, senha e último ADMIN.
 - Não adicionar MFA, OAuth ou recuperação de senha.
 
 ## REGRAS TÉCNICAS
@@ -1049,7 +1005,7 @@ TASK-010 — Configurar DbContext e relacionamentos.
 
 # TASK-010 — Configurar DbContext e relacionamentos
 
-STATUS: BLOCKED
+STATUS: PARTIAL
 
 EPIC: EPIC-001
 
@@ -1061,7 +1017,7 @@ DEPENDS ON: TASK-003, TASK-006, TASK-007, TASK-008, TASK-009, DEC-004, DEC-005
 
 ## CONTEXTO
 
-As entidades de domínio serão criadas, mas o modelo EF, as chaves estrangeiras, índices, query filters e delete behavior ainda não existem.
+O mapeamento de `User` já existe. Faltam as demais entidades, os relacionamentos, os filtros de exclusão lógica e o comportamento de exclusão.
 
 ## OBJETIVO
 
@@ -1134,7 +1090,7 @@ TASK-011 — Criar migration e seed aprovados.
 
 # TASK-011 — Criar migration e seed aprovados
 
-STATUS: BLOCKED
+STATUS: PARTIAL
 
 EPIC: EPIC-001
 
@@ -1146,7 +1102,7 @@ DEPENDS ON: TASK-010, DEC-010, DEC-020, DEC-023
 
 ## CONTEXTO
 
-O banco PostgreSQL é requisito, mas ainda não há migration, banco de teste ou seed. O modelo de User inclui refresh token; o bootstrap de ADMIN não foi definido.
+Já existem a migration da tabela `users` e um seed de desenvolvimento. Faltam as demais tabelas, e o seed precisa seguir a DEC-010 e a DEC-023.
 
 ## OBJETIVO
 
@@ -1399,7 +1355,7 @@ TASK-014 — Criar infraestrutura de testes backend.
 
 # TASK-014 — Criar infraestrutura de testes backend
 
-STATUS: READY
+STATUS: PARTIAL
 
 EPIC: EPIC-001
 
@@ -1411,7 +1367,7 @@ DEPENDS ON: TASK-001, DEC-020, DEC-021, DEC-022
 
 ## CONTEXTO
 
-A especificação exige xUnit, testes unitários e integração. Não há projeto de teste, banco de teste ou comando dedicado.
+A especificação exige xUnit, testes unitários e integração. O projeto `EnterpriseManagement.Tests` já existe, com xUnit, Moq e FluentAssertions, mas sem testes. Falta o banco de teste isolado.
 
 ## OBJETIVO
 
@@ -1419,8 +1375,8 @@ Criar a infraestrutura mínima para que future tasks de backend tenham testes ex
 
 ## O QUE VOCÊ DEVE FAZER
 
-1. Criar projeto xUnit de unit tests.
-2. Criar projeto de integração conforme DEC-020.
+1. Criar o primeiro teste unitário no projeto existente.
+2. Preparar os testes de integração conforme DEC-020.
 3. Adicionar referência aos projetos necessários.
 4. Criar fixtures e factory de banco sem segredo.
 5. Configurar limpeza/cleanup seguro do banco de teste.
@@ -1429,7 +1385,7 @@ Criar a infraestrutura mínima para que future tasks de backend tenham testes ex
 
 ## ONDE TRABALHAR
 
-- `backend/tests/`
+- `backend/src/EnterpriseManagement.Tests/`
 - `backend/EnterpriseManagement.slnx`
 - Scripts de teste, se necessário
 
@@ -1437,7 +1393,7 @@ Criar a infraestrutura mínima para que future tasks de backend tenham testes ex
 
 - Não usar banco de produção.
 - Não apagar banco de desenvolvimento.
-- Não escolher Docker/Postgres container sem DEC-020.
+- Usar Testcontainers, conforme DEC-020.
 - Não escrever todos os testes de negócio nesta task.
 
 ## REGRAS TÉCNICAS
@@ -1573,7 +1529,7 @@ TASK-016 — Implementar BCrypt password hasher.
 
 # TASK-016 — Implementar BCrypt password hasher
 
-STATUS: BLOCKED
+STATUS: PARTIAL
 
 EPIC: EPIC-002
 
@@ -1585,7 +1541,7 @@ DEPENDS ON: TASK-002, DEC-010
 
 ## CONTEXTO
 
-A especificação exige BCrypt para senhas. User possui `PasswordHash`, mas a política de senha, custo do hash e seed não estão definidos.
+A especificação exige BCrypt para senhas. O `PasswordHasher` com BCrypt já existe. Faltam os testes e a conferência do custo do hash.
 
 ## OBJETIVO
 
@@ -1604,7 +1560,7 @@ Criar uma abstração de password hasher e uma implementação BCrypt integrada 
 
 - `backend/src/EnterpriseManagement.Application/`
 - `backend/src/EnterpriseManagement.Infrastructure/`
-- `backend/tests/`
+- `backend/src/EnterpriseManagement.Tests/`
 
 ## NÃO FAÇA
 
@@ -1658,7 +1614,7 @@ TASK-017 — Configurar serviço JWT e claims.
 
 # TASK-017 — Configurar serviço JWT e claims
 
-STATUS: BLOCKED
+STATUS: PARTIAL
 
 EPIC: EPIC-002
 
@@ -1670,7 +1626,7 @@ DEPENDS ON: TASK-002, DEC-011
 
 ## CONTEXTO
 
-A especificação exige JWT assinado, expiração de 15 minutos e claims `sub`, `email` e `role`. Algoritmo, issuer, audience e management da signing key são pendentes.
+A especificação exige JWT assinado, expiração de 15 minutos e claims `sub`, `email` e `role`. Algoritmo, issuer, audience e chave estão definidos na DEC-011. O `JwtTokenService` já existe. Falta ler a validade da configuração e criar os testes.
 
 ## OBJETIVO
 
@@ -1690,7 +1646,7 @@ Criar configuração e serviço de emissão/validação de JWT sem expor a chave
 - `backend/src/EnterpriseManagement.Infrastructure/Security/`
 - `backend/src/EnterpriseManagement.Application/`
 - `backend/src/EnterpriseManagement.Api/`
-- `backend/tests/`
+- `backend/src/EnterpriseManagement.Tests/`
 
 ## NÃO FAÇA
 
@@ -1745,7 +1701,7 @@ TASK-018 — Implementar login no backend.
 
 # TASK-018 — Implementar login no backend
 
-STATUS: BLOCKED
+STATUS: PARTIAL
 
 EPIC: EPIC-002
 
@@ -1757,7 +1713,7 @@ DEPENDS ON: TASK-004, TASK-010, TASK-016, TASK-017, DEC-003, DEC-010, DEC-011
 
 ## CONTEXTO
 
-A rota `POST /api/auth/login` está definida, mas request, response e status de erro não. O login precisa consultar User, verificar BCrypt e emitir os tokens segundo o contrato aprovado.
+A rota `POST /api/auth/login` já consulta User, verifica a senha e emite o access token. Faltam o refresh token, o bloqueio de usuário excluído, o email em minúsculas, o erro padronizado e os testes.
 
 ## OBJETIVO
 
@@ -2392,8 +2348,8 @@ Criar uma suíte de autenticação que detecte regressões de segurança e compo
 
 ## ONDE TRABALHAR
 
-- `backend/tests/Auth/`
-- `backend/tests/Integration/`
+- `backend/src/EnterpriseManagement.Tests/Auth/`
+- `backend/src/EnterpriseManagement.Tests/Integration/`
 - `frontend/src/**/*.test.*`
 
 ## NÃO FAÇA
@@ -2821,7 +2777,7 @@ Cobrir User Management nas camadas de domínio, API, autorização e frontend.
 
 ## ONDE TRABALHAR
 
-- `backend/tests/Users/`
+- `backend/src/EnterpriseManagement.Tests/Users/`
 - `frontend/src/pages/Users/**/*.test.*`
 - Fixtures de teste
 
@@ -3251,7 +3207,7 @@ Criar a suíte de testes backend e frontend da feature.
 
 ## ONDE TRABALHAR
 
-- `backend/tests/Clients/`
+- `backend/src/EnterpriseManagement.Tests/Clients/`
 - `frontend/src/pages/Clients/**/*.test.*`
 
 ## NÃO FAÇA
@@ -3668,7 +3624,7 @@ Cobrir a feature em testes backend e frontend.
 
 ## ONDE TRABALHAR
 
-- `backend/tests/Products/`
+- `backend/src/EnterpriseManagement.Tests/Products/`
 - `frontend/src/pages/Products/**/*.test.*`
 
 ## NÃO FAÇA
@@ -4276,7 +4232,7 @@ Cobrir Order Management de ponta a ponta nas camadas relevantes.
 
 ## ONDE TRABALHAR
 
-- `backend/tests/Orders/`
+- `backend/src/EnterpriseManagement.Tests/Orders/`
 - `frontend/src/pages/Orders/**/*.test.*`
 - `frontend/e2e/orders` após TASK-015
 
@@ -4627,7 +4583,7 @@ Cobrir a feature Dashboard em backend e frontend.
 
 ## ONDE TRABALHAR
 
-- `backend/tests/Dashboard/`
+- `backend/src/EnterpriseManagement.Tests/Dashboard/`
 - `frontend/src/pages/Dashboard/**/*.test.*`
 - `frontend/e2e/dashboard` após TASK-015
 
@@ -4711,7 +4667,7 @@ Garantir que testes unitários e de integração cubram Domain, Application, Inf
 
 ## ONDE TRABALHAR
 
-- `backend/tests/`
+- `backend/src/EnterpriseManagement.Tests/`
 - `backend/EnterpriseManagement.slnx`
 - Scripts de teste
 
@@ -5048,7 +5004,7 @@ DEPENDS ON: TASK-002, TASK-011, DEC-020, DEC-023
 
 ## CONTEXTO
 
-O README atual lista tecnologias, mas não explica como restaurar, configurar, conectar o PostgreSQL, aplicar migrations ou executar testes. `docs/discovery.md` e `docs/planning.md` estão vazios.
+O README já mostra como restaurar e compilar, e `docs/backend-configuration.md` cobre banco, JWT e migrations. Falta o passo a passo completo para rodar o sistema e executar os testes.
 
 ## OBJETIVO
 
@@ -5069,13 +5025,12 @@ Documentar o setup reproduzível do ambiente sem incluir secrets.
 
 - `README.md`
 - `docs/setup.md` ou documento equivalente
-- `docs/discovery.md` e `docs/planning.md`, se o processo do projeto exigir.
 
 ## NÃO FAÇA
 
 - Não documentar comando inexistente.
 - Não includer senha, connection string real ou key.
-- Não assumir Docker sem decisão.
+- Docker só para desenvolvimento e testes, conforme DEC-020.
 - Não alterar a especificação.
 
 ## REGRAS TÉCNICAS
@@ -5151,7 +5106,7 @@ Manter documentação técnica coerente com a implementação e com a especifica
 4. Documentar decisões aprovadas esuggestions.
 5. Documentar segurança, CORS, rate limit, headers e secrets.
 6. Gerar OpenAPI atualizado.
-7. Corrigir `docs/architecture.md`, discovery e planning quando necessário.
+7. Corrigir `docs/architecture.md` quando necessário.
 
 ## ONDE TRABALHAR
 
@@ -5227,7 +5182,7 @@ DEPENDS ON: DEC-021, TASK-014, TASK-015, TASK-052, TASK-053, TASK-054, TASK-055
 
 ## CONTEXTO
 
-Não existe workflow de CI/CD. A plataforma não foi definida pela especificação e não deve ser assumida silenciosamente.
+Não existe workflow de CI/CD. A plataforma aprovada é o GitHub Actions (DEC-021).
 
 ## OBJETIVO
 
@@ -5246,13 +5201,13 @@ Automatizar restore, build, lint e testes na plataforma aprovada, com promotion 
 
 ## ONDE TRABALHAR
 
-- Plataforma escolhida após DEC-021
+- `.github/workflows/` (hoje `.github` é um arquivo vazio e precisa virar pasta)
 - Scripts de CI
 - Documentação de secrets
 
 ## NÃO FAÇA
 
-- Não assumir GitHub Actions, Azure ou GitLab sem decisão.
+- Não trocar o GitHub Actions por outra plataforma sem nova decisão.
 - Não publicar produção.
 - Não exibir secrets nos logs.
 - Não remover etapa que falha.
@@ -5694,7 +5649,7 @@ Uma task só pode estar `DONE` quando:
 - [ ] Evidência for reproduzível.
 - [ ] Dependências e documentação estiverem atualizadas.
 - [ ] Secrets não estiverem expostos.
-- [ ] Uma verificação `/verify TASK-ID` tiver sido concluída.
+- [ ] Os critérios de aceite tiverem sido conferidos e o `STATUS.md` atualizado.
 - [ ] O relatório não tiver FAIL ou NEEDS_REVIEW sem próxima ação.
 
 ## Final Project Checklist
@@ -5726,6 +5681,6 @@ Uma task só pode estar `DONE` quando:
 - [ ] Migrations, smoke tests, rollback e evidências concluídos.
 - [ ] Release readiness decidido explicitamente.
 
-**Estado após a execução de TASK-001:** TASK-001 está DONE. TASK-002, TASK-004, TASK-006, TASK-007, TASK-008, TASK-009, TASK-012, TASK-014, TASK-015 e TASK-048 estão READY; as demais permanecem BLOCKED por dependências de implementação. Nenhuma funcionalidade de produto foi implementada.
+**Andamento atual:** ver [STATUS.md](STATUS.md).
 
 <!-- END -->
