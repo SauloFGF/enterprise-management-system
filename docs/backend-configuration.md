@@ -13,6 +13,8 @@ This document describes how to configure the backend environment for the Enterpr
 ## Restore and Build
 
 ```bash
+cd backend
+
 # Restore NuGet packages
 dotnet restore EnterpriseManagement.slnx
 
