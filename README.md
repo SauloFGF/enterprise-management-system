@@ -82,3 +82,4 @@ npm run dev
 - [Development Backlog](docs/DEVELOPMENT_BACKLOG.md)
 - [Architecture](docs/architecture.md)
 - [Decisions](docs/decisions/README.md)
+- [Plano de Aprendizado](docs/LEARNING_PLAN.md)
