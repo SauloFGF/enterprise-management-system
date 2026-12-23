@@ -96,7 +96,7 @@ Shared deve conter apenas contratos realmente compartilhados.
 - Regras de negócio pertencem a Domain/Application.
 - EF Core, Npgsql, BCrypt e JWT pertencem a Infrastructure.
 - HTTP, middleware, policies e composition root pertencem a Api.
-- O estilo de endpoint é `DEC-019` (approved); o template atual usa minimal APIs.
+- O estilo de endpoint é controllers, conforme a `DEC-019`.
 
 ### Frontend
 
@@ -525,7 +525,7 @@ DEPENDS ON: TASK-001, DEC-001, DEC-002, DEC-003
 
 ## CONTEXTO
 
-A especificação define rotas, mas não define envelope de erro, status codes completos, formato de paginação, filtros ou DTOs. Implementar endpoints antes disso criaria incompatibilidade entre backend, frontend e testes.
+O formato de erro e os status codes estão na DEC-001, a paginação e os filtros na DEC-002, e os DTOs na DEC-003. Falta implementar esses contratos antes dos próximos endpoints.
 
 ## OBJETIVO
 
@@ -555,7 +555,7 @@ Documentar e implementar os contratos transversais que serão reutilizados por t
 
 ## REGRAS TÉCNICAS
 
-- A especificação exige paginação e filtros, mas não define seu formato; usar DEC-002.
+- Paginação e filtros seguem a DEC-002.
 - Nenhum secret deve aparecer em error response.
 - A API deve documentar requests, responses e erros.
 
@@ -776,7 +776,7 @@ DEPENDS ON: TASK-001, DEC-003, DEC-004, DEC-006
 
 ## CONTEXTO
 
-A especificação define Client com `Id`, `Type`, `Document`, `Name`, `Email` e `Phone`, e confirma PF/PJ. Formato de documento, normalização, unicidade e campos condicionais não foram definidos.
+A especificação define Client com `Id`, `Type`, `Document`, `Name`, `Email` e `Phone`, e confirma PF/PJ. Formato, normalização e unicidade do documento e campos obrigatórios estão na DEC-006.
 
 ## OBJETIVO
 
@@ -857,7 +857,7 @@ DEPENDS ON: TASK-001, DEC-003, DEC-004, DEC-007
 
 ## CONTEXTO
 
-A especificação define Product com `Id`, `Name`, `Description` e `Price`, e confirma que produtos não têm estoque no MVP. Moeda, escala e unicidade de nome são pendentes.
+A especificação define Product com `Id`, `Name`, `Description` e `Price`, e confirma que produtos não têm estoque no MVP. Moeda e escala estão na DEC-007. A unicidade do nome não foi definida: perguntar antes de criar essa regra.
 
 ## OBJETIVO
 
@@ -935,7 +935,7 @@ DEPENDS ON: TASK-001, DEC-003, DEC-004, DEC-008, DEC-009
 
 ## CONTEXTO
 
-A especificação define Order (`Id`, `ClientId`, `Status`, `TotalAmount`) e OrderItem (`Id`, `OrderId`, `ProductId`, `Quantity`, `UnitPrice`, `TotalPrice`). Só os status Pendente, Concluído e Cancelado estão confirmados; transições, quantidade, snapshot e total são pendentes.
+A especificação define Order (`Id`, `ClientId`, `Status`, `TotalAmount`) e OrderItem (`Id`, `OrderId`, `ProductId`, `Quantity`, `UnitPrice`, `TotalPrice`). Os status são Pendente, Concluído e Cancelado. Transições estão na DEC-008, quantidade e preço copiado na DEC-009, e cálculo do total na DEC-007.
 
 ## OBJETIVO
 
@@ -1049,7 +1049,7 @@ Configurar o modelo relacional PostgreSQL de acordo com os relacionamentos confi
 ## REGRAS TÉCNICAS
 
 - Npgsql/EF Core são a persistência especificada.
-- Query normal não deve retornar registros soft-deleted, se aprovado.
+- Query normal não deve retornar registros soft-deleted (DEC-004).
 - FKs devem preservar integridade conforme DEC-005.
 
 ## CRITÉRIOS DE ACEITE
@@ -1063,7 +1063,7 @@ Configurar o modelo relacional PostgreSQL de acordo com os relacionamentos confi
 
 - Teste de model creation.
 - Teste de relationships Client/Order/OrderItem/Product.
-- Teste de query filter, quando aprovado.
+- Teste de query filter.
 
 ## COMO VALIDAR
 
@@ -1158,7 +1158,7 @@ dotnet build EnterpriseManagement.slnx
 dotnet test EnterpriseManagement.slnx
 ```
 
-O comando de migration deve ser definido na TASK-014/023 e não é inventado aqui.
+Os comandos de migration estão em `docs/backend-configuration.md`.
 
 ## EVIDÊNCIAS
 
@@ -1803,7 +1803,7 @@ DEPENDS ON: TASK-006, TASK-010, DEC-012
 
 ## CONTEXTO
 
-User possui `RefreshToken` e `RefreshTokenExpiresAt`; a especificação exige sete dias, persistência e revogação. Rotação, reuso e efeito de logout não estão definidos.
+User possui `RefreshToken` e `RefreshTokenExpiresAt`; a especificação exige sete dias, persistência e revogação. Rotação, revogação e efeito do logout estão na DEC-012.
 
 ## OBJETIVO
 
@@ -1828,7 +1828,7 @@ Implementar o ciclo de vida do refresh token no banco, com estratégia aprovada 
 ## NÃO FAÇA
 
 - Não criar endpoint nesta task.
-- Não adicionar tabela de refresh token sem decisão.
+- Não adicionar tabela de refresh token: a DEC-012 usa os campos de `User`.
 - Não aceitar token expirado ou revogado.
 - Não implementar storage frontend.
 
@@ -1845,7 +1845,7 @@ Implementar o ciclo de vida do refresh token no banco, com estratégia aprovada 
 - [ ] Token expirado é rejeitado.
 - [ ] Token revogado é rejeitado.
 - [ ] Reuso/rotação segue DEC-012.
-- [ ] Alterações são transacionais quando aprovadas.
+- [ ] Alterações são transacionais.
 
 ## TESTES OBRIGATÓRIOS
 
@@ -1892,7 +1892,7 @@ DEPENDS ON: TASK-004, TASK-019
 
 ## CONTEXTO
 
-A rota `POST /api/auth/refresh` está definida, mas o formato do request e response não. O endpoint deve delegar o lifecycle ao serviço de TASK-019.
+A rota `POST /api/auth/refresh` está definida. Os tokens vão em cookies `HttpOnly` e não aparecem no JSON (DEC-013). O endpoint deve delegar o lifecycle ao serviço de TASK-019.
 
 ## OBJETIVO
 
@@ -1900,10 +1900,10 @@ Expor a renovação de access token com contrato documentado e sem aceitar token
 
 ## O QUE VOCÊ DEVE FAZER
 
-1. Criar DTO de request e response.
+1. Ler o refresh token do cookie e definir a resposta sem tokens.
 2. Validar o refresh token.
 3. Chamar o service de lifecycle.
-4. Retornar tokens conforme DEC-012.
+4. Renovar os cookies conforme DEC-012 e DEC-013.
 5. Mapear token inválido/expirado/revogado para status aprovado.
 6. Adicionar endpoint ao OpenAPI.
 7. Criar testes de integração.
@@ -1977,7 +1977,7 @@ DEPENDS ON: TASK-019, TASK-022, DEC-012
 
 ## CONTEXTO
 
-A rota `POST /api/auth/logout` está definida. Autenticação do logout, idempotência e escopo da revogação são decisões pendentes.
+A rota `POST /api/auth/logout` está definida. O logout revoga a sessão atual (DEC-012) e usa cookies com proteção CSRF (DEC-013). A resposta para um logout repetido não foi definida: perguntar antes de implementar.
 
 ## OBJETIVO
 
@@ -2060,7 +2060,7 @@ DEPENDS ON: TASK-017, DEC-010, DEC-011
 
 ## CONTEXTO
 
-A matriz da especificação permite todas as áreas a ADMIN e somente Clients, Products, Orders e Dashboard a OPERATOR. Não há middleware, policies ou claims processing.
+A matriz da especificação permite todas as áreas a ADMIN e somente Clients, Products, Orders e Dashboard a OPERATOR. A autenticação e a autorização já estão registradas no `Program.cs`. Faltam as policies por role e o uso delas nos endpoints.
 
 ## OBJETIVO
 
@@ -2499,7 +2499,7 @@ DEPENDS ON: TASK-010, TASK-026, DEC-002, DEC-004
 
 ## CONTEXTO
 
-As APIs de listagem e detalhe de Users precisam de paginação, filtros e query de soft delete. O formato de paginação e o escopo do soft delete são decisões pendentes.
+As APIs de listagem e detalhe de Users precisam de paginação, filtros e query de soft delete. A paginação e os filtros estão na DEC-002, e o soft delete na DEC-004.
 
 ## OBJETIVO
 
@@ -2529,7 +2529,7 @@ Implementar services de listagem e consulta de User, sem endpoint nesta task.
 ## REGRAS TÉCNICAS
 
 - Paginação/filtros são diferenciais, mas formato é DEC-002.
-- User deletado não deve aparecer em consulta normal, se aprovado.
+- User deletado não deve aparecer em consulta normal (DEC-004).
 
 ## CRITÉRIOS DE ACEITE
 
@@ -2845,7 +2845,7 @@ DEPENDS ON: TASK-004, TASK-007, DEC-003, DEC-006
 
 ## CONTEXTO
 
-Client possui Type, Document, Name, Email e Phone. PF/PJ é confirmado, mas formato, required condicional, normalização e unicidade do documento são pendentes.
+Client possui Type, Document, Name, Email e Phone. As regras de PF/PJ e de documento estão na DEC-006.
 
 ## OBJETIVO
 
@@ -3272,7 +3272,7 @@ DEPENDS ON: TASK-004, TASK-008, DEC-003, DEC-007
 
 ## CONTEXTO
 
-Product possui Name, Description e Price, sem estoque. Precisão, moeda, required e unicidade de nome não estão definidas.
+Product possui Name, Description e Price, sem estoque. Precisão e moeda estão na DEC-007, e os campos obrigatórios na DEC-003. A unicidade do nome não foi definida: perguntar antes de criar essa regra.
 
 ## OBJETIVO
 
@@ -3689,21 +3689,19 @@ DEPENDS ON: TASK-001, TASK-009, DEC-003, DEC-007, DEC-008, DEC-009
 
 ## CONTEXTO
 
-A especificação define Order, OrderItem, TotalAmount, UnitPrice, TotalPrice e os status Pendente, Concluído e Cancelado. Não define transições, quantidade, snapshot, precisão ou edição.
+A especificação define Order, OrderItem, TotalAmount, UnitPrice, TotalPrice e os status Pendente, Concluído e Cancelado. Cálculo e precisão estão na DEC-007, transições e edição na DEC-008, e quantidade e preço copiado na DEC-009.
 
 ## OBJETIVO
 
-Fechar o contrato de Order e transformar as lacunas em decisões explícitas antes da implementação do service.
+Fechar o contrato de Order conforme as decisões aprovadas, antes da implementação do service.
 
 ## O QUE VOCÊ DEVE FAZER
 
 1. Criar DTOs de create, update, detail e list.
-2. Documentar status e transições aprovadas.
-3. Definir quantidade e validação de Product/Client.
-4. Definir origem de UnitPrice e cálculo de TotalPrice/TotalAmount.
-5. Definir snapshot, edição e concorrência.
-6. Criar testes de contrato/validator.
-7. Registrar todas as decisões aplicadas.
+2. Aplicar status e transições da DEC-008.
+3. Validar quantidade, Product e Client conforme DEC-009.
+4. Representar UnitPrice, TotalPrice e TotalAmount conforme DEC-007 e DEC-009.
+5. Criar testes de contrato/validator.
 
 ## ONDE TRABALHAR
 
@@ -3728,7 +3726,7 @@ Fechar o contrato de Order e transformar as lacunas em decisões explícitas ant
 - [ ] DTOs cobrem todos os campos definidos.
 - [ ] Status permitidos estão documentados.
 - [ ] Transições inválidas estão definidas.
-- [ ] Cálculo de total está aprovado ou bloqueado explicitamente.
+- [ ] Cálculo de total segue a DEC-007.
 - [ ] Testes de contrato existem.
 
 ## TESTES OBRIGATÓRIOS
@@ -3753,7 +3751,7 @@ dotnet test EnterpriseManagement.slnx
 
 ## DEFINITION OF DONE
 
-- [ ] Contrato de Order aprovado ou bloqueado.
+- [ ] Contrato de Order segue as decisões aprovadas.
 - [ ] Regras de status/total documentadas.
 - [ ] Nenhuma lacuna escondida.
 
@@ -3861,7 +3859,7 @@ DEPENDS ON: TASK-041, TASK-042, DEC-007, DEC-009
 
 ## CONTEXTO
 
-Order e OrderItem precisam ser persistidos de forma consistente. A especificação não define a fórmula, snapshot, quantidade, atomicidade ou idempotência; esses pontos são decisões.
+Order e OrderItem precisam ser persistidos de forma consistente. A fórmula está na DEC-007. Quantidade, preço copiado e transação estão na DEC-009. O tratamento de reenvio do mesmo pedido não foi definido: perguntar se fará parte do MVP.
 
 ## OBJETIVO
 
@@ -3874,7 +3872,7 @@ Implementar a criação de pedido e itens usando a regra de total aprovada, sem 
 3. Calcular TotalPrice e TotalAmount conforme DEC-007.
 4. Persistir Order e OrderItems na transação aprovada.
 5. Implementar rollback em erro.
-6. Tratar duplicidade/idempotência se aprovada.
+6. Impedir o mesmo Product repetido no pedido (DEC-009).
 7. Criar testes de sucesso, rollback e valores.
 
 ## ONDE TRABALHAR
@@ -3911,7 +3909,7 @@ Implementar a criação de pedido e itens usando a regra de total aprovada, sem 
 - Quantidade inválida.
 - Erro no segundo item.
 - Precisão/arredondamento.
-- Reenvio/idempotência, se aprovado.
+- Mesmo Product repetido no pedido.
 
 ## COMO VALIDAR
 
@@ -3950,7 +3948,7 @@ DEPENDS ON: TASK-041, TASK-042, DEC-008
 
 ## CONTEXTO
 
-A especificação confirma três status, mas não define se as transições são reversíveis ou terminais.
+As transições estão na DEC-008: só Pendente muda de status, e Concluído e Cancelado são finais.
 
 ## OBJETIVO
 
@@ -3958,7 +3956,7 @@ Aplicar uma matriz de transições explícita e impedir alterações inválidas.
 
 ## O QUE VOCÊ DEVE FAZER
 
-1. Documentar matriz de transições.
+1. Seguir a matriz de transições da DEC-008.
 2. Implementar regra no Domain/Application.
 3. Validar status atual e novo status.
 4. Persistir somente transições permitidas.
@@ -4304,21 +4302,20 @@ DEPENDS ON: TASK-001, DEC-007, DEC-017
 
 ## CONTEXTO
 
-A especificação confirma dashboard com cards/indicadores, mas não define quais métricas, período ou estados entram nos cálculos.
+Os sete cards, a ausência de período e os estados que entram nos cálculos estão na DEC-017.
 
 ## OBJETIVO
 
-Definir cards, cálculo, período, fonte de dados e estado vazio antes da query.
+Transformar os cards da DEC-017 em contrato e fixtures antes da query.
 
 ## O QUE VOCÊ DEVE FAZER
 
-1. Listar cards candidatos para aprovação.
-2. Definir fórmula e fonte de cada card.
-3. Definir período e filtro.
-4. Definir inclusão de cancelados/concluídos.
-5. Definir precisão dos valores.
+1. Detalhar fórmula e fonte de cada card da DEC-017.
+2. Usar todos os pedidos, sem filtro de período.
+3. Contar na receita só pedidos Concluído.
+4. Usar a precisão da DEC-007.
+5. Definir resposta e estado vazio.
 6. Criar fixtures de cálculo.
-7. Registrar DEC-017.
 
 ## ONDE TRABALHAR
 
@@ -4330,7 +4327,7 @@ Definir cards, cálculo, período, fonte de dados e estado vazio antes da query.
 
 - Não criar gráficos ou BI.
 - Não inventar cards.
-- Não implementar query antes da aprovação.
+- Não implementar a query nesta task.
 - Não misturar métrica não confirmada.
 
 ## REGRAS TÉCNICAS
@@ -4343,13 +4340,12 @@ Definir cards, cálculo, período, fonte de dados e estado vazio antes da query.
 
 - [ ] Cada card possui definição aprovada.
 - [ ] Cálculo é reproduzível em fixture.
-- [ ] Período e estados estão explícitos.
+- [ ] Estados que entram no cálculo estão explícitos.
 - [ ] Response e empty state documentados.
 
 ## TESTES OBRIGATÓRIOS
 
 - Teste de fórmula de cada card.
-- Teste de período.
 - Teste de estado vazio.
 
 ## COMO VALIDAR
@@ -4388,7 +4384,7 @@ DEPENDS ON: TASK-022, TASK-042, TASK-048
 
 ## CONTEXTO
 
-O endpoint `GET /api/dashboard` está definido, mas os cards e filtros não. A query precisa respeitar os dados e o RBAC.
+O endpoint `GET /api/dashboard` está definido, e os cards estão na DEC-017. A query precisa respeitar os dados e o RBAC.
 
 ## OBJETIVO
 
@@ -4398,7 +4394,7 @@ Implementar a query de indicadores e o endpoint protegido.
 
 1. Criar DTO de response conforme DEC-017.
 2. Implementar agregações aprovadas.
-3. Aplicar período/filtros.
+3. Considerar todos os pedidos, sem filtro de período.
 4. Respeitar soft delete.
 5. Expor endpoint para ADMIN/OPERATOR.
 6. Tratar banco vazio e erros.
@@ -4733,7 +4729,7 @@ DEPENDS ON: TASK-015, TASK-023, TASK-029, TASK-034, TASK-039, TASK-046, TASK-050
 
 ## CONTEXTO
 
-Vitest e RTL foram configurados como tarefa de foundation, mas as telas e fluxos ainda não possuem uma suíte consolidada.
+A base de Vitest e RTL vem da TASK-015. Esta tarefa reúne os testes das telas e dos fluxos.
 
 ## OBJETIVO
 
@@ -5277,7 +5273,7 @@ DEPENDS ON: TASK-052, TASK-053, TASK-054, TASK-055, TASK-056, TASK-057, TASK-058
 
 ## CONTEXTO
 
-O critério global exige build, testes, lint, documentação, evidências, APIs documentadas, segurança validada e release publicada. O destino de release ainda é DEC-021.
+O critério global exige build, testes, lint, documentação, evidências, APIs documentadas, segurança validada e release publicada. O pipeline publica os artefatos de build e teste. A publicação em produção fica fora do escopo até a escolha da hospedagem (DEC-021).
 
 ## OBJETIVO
 
@@ -5463,7 +5459,7 @@ As decisões abaixo foram aprovadas para este projeto de portfolio e estão regi
 | DEC-016 | Headers e postura HTTPS/HSTS                                   | Transporte e headers               | APPROVED |
 | DEC-017 | Cards, período, métricas e estados do Dashboard                | Dashboard                          | APPROVED |
 | DEC-018 | Paths, layout, loading, empty, error e navegação               | Frontend                           | APPROVED |
-| DEC-019 | Controllers, minimal APIs ou outro estilo                      | API e composition root             | APPROVED |
+| DEC-019 | Controllers                                                    | API e composition root             | APPROVED |
 | DEC-020 | Banco de teste e métrica de cobertura                          | Testes de integração/E2E           | APPROVED |
 | DEC-021 | Plataforma de CI/CD e destino de release                       | Automation e promoção              | APPROVED |
 | DEC-022 | Versões de .NET, Node, React e pacotes                         | Build e CI                         | APPROVED |
