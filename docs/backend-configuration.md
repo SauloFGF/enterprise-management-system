@@ -6,7 +6,7 @@ This document describes how to configure the backend environment for the Enterpr
 
 ## Prerequisites
 
-- .NET SDK `10.0.41` (fixed via `global.json`)
+- .NET SDK `10.0.401` (fixed via `global.json`)
 - PostgreSQL 16+
 - Node.js `24.21.0` (for frontend)
 
