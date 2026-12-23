@@ -59,6 +59,8 @@ O frontend será uma SPA responsável por:
 ### Backend
 
 ```bash
+cd backend
+
 # Restore packages
 dotnet restore EnterpriseManagement.slnx
 
