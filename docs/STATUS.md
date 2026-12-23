@@ -12,7 +12,7 @@ Mostra em que ponto o projeto parou, qual é a tarefa atual e o que vem depois. 
 ### O que falta para fechar a TASK-002
 
 - [ ] Usar os mesmos nomes de variáveis do seed no código, no `.env.example` e na documentação, conforme a [DEC-023](decisions/DEC-023.md).
-- [ ] Corrigir a versão do SDK em `backend-configuration.md`, que está diferente da do `global.json`.
+- [x] Corrigir a versão do SDK em `backend-configuration.md`, para ficar igual à do `global.json`.
 - [ ] Rodar a auditoria de dependências de novo e decidir o que fazer com o `Microsoft.OpenApi`.
 - [ ] Rodar restore e build e anotar o resultado.
 
