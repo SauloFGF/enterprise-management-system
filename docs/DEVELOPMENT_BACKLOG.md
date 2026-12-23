@@ -1,5682 +1,1191 @@
-# Engineering Backlog — Sistema de Gestão Empresarial
+# Backlog — Sistema de Gestão Empresarial
 
-> **Fonte de verdade:** `Especificacao_Sistema_Gestao_Empresarial.md`  
-> **Andamento atual e próxima tarefa:** [STATUS.md](STATUS.md)
+> **O que construir:** [Especificação](../Especificacao_Sistema_Gestao_Empresarial.md)
+> **Como foi decidido:** [Decisões](decisions/README.md)
+> **Onde estou agora:** [STATUS.md](STATUS.md)
 
-## 1. Product Context
+As tarefas são escritas como as de um time: o problema, o que precisa estar verdadeiro no final e como provar. O jeito de resolver fica com quem desenvolve.
 
-O Sistema de Gestão Empresarial é um projeto de portfolio para simular o desenvolvimento de um produto real com um único desenvolvedor. O MVP confirmado pela especificação contém:
+## Como o trabalho anda
 
-- Login;
-- Controle de usuários;
-- Controle de clientes PF/PJ;
-- Controle de produtos sem estoque;
-- Controle de pedidos;
-- Dashboard com indicadores.
+1. Pegar a primeira tarefa da fila que não dependa de outra em aberto.
+2. Ler a tarefa e as decisões citadas. Se algo não estiver claro, perguntar antes de codar.
+3. Criar uma branch, por exemplo `feature/EMS-10-regras-do-login` ou `fix/EMS-9-resposta-do-login`.
+4. Desenvolver junto com os testes, em commits pequenos.
+5. Abrir um pull request contando o que mudou, por quê e como testar.
+6. Passar pelo code review e corrigir o que for pedido.
+7. Fazer o merge e atualizar o [STATUS.md](STATUS.md).
 
-A stack definida é React + TypeScript no frontend e .NET + Entity Framework Core + PostgreSQL no backend. A arquitetura de backend deve preservar os projetos `Api`, `Application`, `Domain`, `Infrastructure` e `Shared`. O frontend deve evoluir dentro da estrutura definida na especificação.
+## Quando uma tarefa está pronta
 
-### Guardrails
+- [ ] Todos os critérios de aceite foram conferidos.
+- [ ] Os testes pedidos existem, passam e falhariam se o código estivesse errado.
+- [ ] Build e lint passam.
+- [ ] A documentação afetada foi atualizada.
+- [ ] Não há senha, chave ou `.env` no commit.
+- [ ] O pull request foi revisado.
 
-- A especificação é a fonte de verdade funcional e arquitetural.
-- Future information not defined in the specification is recorded as `DECISION_REQUIRED`.
-- Suggestions are not requirements until approved and documented.
-- Existing implementation is not recreated as a new task.
-- Partial implementation receives only the tasks needed to complete or validate it.
-- A task is not complete without evidence and verification.
+## Regras que valem para todas
 
-## 2. Current State
+- Backend: a regra de negócio fica em Domain ou Application, o banco e a criptografia em Infrastructure, e o HTTP em Api.
+- Quem autoriza é a API. Esconder um botão não protege nada.
+- A especificação e as decisões mandam. O que não estiver definido vira pergunta.
+- Tamanhos: **P** é pequena, **M** é média e **G** é grande. Uma tarefa G pode ser dividida ao começar.
 
-O retrato do repositório fica em [STATUS.md](STATUS.md), atualizado depois de cada commit. O levantamento inicial, de 24/09/2026, saiu daqui porque o projeto já avançou.
+## Fila
 
-Situação das tarefas usada neste documento:
+### Sprint 1 — Preparar o terreno
 
-- `DONE`: critérios de aceite conferidos.
-- `DOING`: tarefa atual.
-- `PARTIAL`: já existe código, mas faltam critérios de aceite.
-- `READY`: pode começar.
-- `BLOCKED`: depende de outra tarefa.
+**Objetivo:** Qualquer pessoa do time consegue baixar, configurar, compilar e testar o backend.
 
-## 3. Specification and Related Tasks
+| Tarefa | Tipo | Título | Tamanho | Depende de |
+| --- | --- | --- | --- | --- |
+| EMS-1 | Correção | Alinhar as variáveis do usuário inicial | P | nenhuma |
+| EMS-2 | Técnica | Validar o build e auditar as dependências | P | nenhuma |
+| EMS-3 | Técnica | Rodar o backend do zero na máquina local | P | EMS-1, EMS-2 |
+| EMS-4 | Técnica | Criar o primeiro teste unitário: PasswordHasher | P | EMS-2 |
+| EMS-5 | Técnica | Rodar build e testes a cada pull request | P | EMS-4 |
 
-| Área | Especificação | Trabalho necessário |
+### Sprint 2 — Login no backend
+
+**Objetivo:** A API autentica com segurança, e cada regra do login tem teste.
+
+| Tarefa | Tipo | Título | Tamanho | Depende de |
+| --- | --- | --- | --- | --- |
+| EMS-6 | Bug | A validade do token ignora a configuração | P | EMS-4 |
+| EMS-7 | História | Restringir os perfis a ADMIN e OPERATOR | P | EMS-4 |
+| EMS-8 | História | Padronizar as respostas de erro da API | M | EMS-4 |
+| EMS-9 | Bug | O login revela quais e-mails estão cadastrados | P | EMS-8 |
+| EMS-10 | História | Completar as regras do login | M | EMS-6, EMS-7, EMS-9 |
+| EMS-11 | Técnica | Testar o login com um PostgreSQL de verdade | M | EMS-1, EMS-10 |
+
+### Sprint 3 — Sessão e segurança
+
+**Objetivo:** O usuário continua conectado com segurança, e cada perfil acessa só o que pode.
+
+| Tarefa | Tipo | Título | Tamanho | Depende de |
+| --- | --- | --- | --- | --- |
+| EMS-12 | História | Guardar e renovar a sessão do usuário | M | EMS-11 |
+| EMS-13 | História | Entregar a sessão por cookies seguros | G | EMS-12 |
+| EMS-14 | História | Sair do sistema | P | EMS-13 |
+| EMS-15 | História | Controlar o acesso por perfil | M | EMS-13 |
+| EMS-16 | Técnica | Aplicar CORS, HTTPS e headers de segurança | M | EMS-11 |
+| EMS-17 | Técnica | Limitar tentativas de acesso | P | EMS-13 |
+| EMS-18 | Técnica | Registrar o que acontece em cada requisição | P | EMS-8, EMS-10 |
+
+### Sprint 4 — Tela de login
+
+**Objetivo:** O usuário entra e sai pelo navegador. Primeira entrega para mostrar.
+
+| Tarefa | Tipo | Título | Tamanho | Depende de |
+| --- | --- | --- | --- | --- |
+| EMS-19 | Técnica | Preparar os testes do frontend | P | nenhuma |
+| EMS-20 | História | Montar a estrutura das telas | M | EMS-19 |
+| EMS-21 | História | Conectar o frontend à API | P | EMS-8, EMS-13, EMS-19 |
+| EMS-22 | História | Manter o usuário conectado no navegador | M | EMS-14, EMS-20, EMS-21 |
+| EMS-23 | História | Entrar no sistema pela tela de login | M | EMS-15, EMS-16, EMS-17, EMS-22 |
+| EMS-24 | Técnica | Testar o login de ponta a ponta | M | EMS-23 |
+
+### Sprint 5 — Clientes
+
+**Objetivo:** ADMIN e OPERATOR cadastram e consultam clientes PF e PJ.
+
+| Tarefa | Tipo | Título | Tamanho | Depende de |
+| --- | --- | --- | --- | --- |
+| EMS-25 | História | Definir as regras de cliente PF e PJ | M | EMS-7 |
+| EMS-26 | História | Cadastrar e consultar um cliente pela API | M | EMS-11, EMS-15, EMS-25 |
+| EMS-27 | História | Listar e filtrar clientes pela API | M | EMS-26 |
+| EMS-28 | História | Editar e excluir clientes pela API | P | EMS-26 |
+| EMS-29 | História | Ver a lista de clientes na tela | M | EMS-23, EMS-27 |
+| EMS-30 | História | Cadastrar, editar e excluir clientes na tela | M | EMS-28, EMS-29 |
+| EMS-31 | Técnica | Testar o fluxo de clientes de ponta a ponta | P | EMS-24, EMS-30 |
+
+### Sprint 6 — Usuários
+
+**Objetivo:** O ADMIN controla quem acessa o sistema.
+
+| Tarefa | Tipo | Título | Tamanho | Depende de |
+| --- | --- | --- | --- | --- |
+| EMS-32 | História | Consultar usuários pela API | P | EMS-15, EMS-27 |
+| EMS-33 | História | Cadastrar, editar e excluir usuários pela API | G | EMS-32 |
+| EMS-34 | História | Gerenciar usuários na tela | M | EMS-30, EMS-33 |
+
+### Sprint 7 — Produtos
+
+**Objetivo:** O catálogo está pronto para ser usado nos pedidos.
+
+| Tarefa | Tipo | Título | Tamanho | Depende de |
+| --- | --- | --- | --- | --- |
+| EMS-35 | História | Manter produtos pela API | M | EMS-27, EMS-28 |
+| EMS-36 | História | Manter produtos na tela | M | EMS-30, EMS-35 |
+
+### Sprint 8 — Pedidos
+
+**Objetivo:** O operador registra pedidos e acompanha o andamento.
+
+| Tarefa | Tipo | Título | Tamanho | Depende de |
+| --- | --- | --- | --- | --- |
+| EMS-37 | História | Definir as regras de pedido | M | EMS-25, EMS-35 |
+| EMS-38 | História | Registrar um pedido pela API | G | EMS-26, EMS-37 |
+| EMS-39 | História | Consultar pedidos pela API | M | EMS-38 |
+| EMS-40 | História | Editar o pedido e mudar o status pela API | M | EMS-39 |
+| EMS-41 | História | Consultar pedidos na tela | M | EMS-30, EMS-39 |
+| EMS-42 | História | Registrar e acompanhar um pedido na tela | G | EMS-36, EMS-40, EMS-41 |
+
+### Sprint 9 — Dashboard
+
+**Objetivo:** A gestão vê os números do negócio ao entrar.
+
+| Tarefa | Tipo | Título | Tamanho | Depende de |
+| --- | --- | --- | --- | --- |
+| EMS-43 | História | Calcular os indicadores pela API | M | EMS-39 |
+| EMS-44 | História | Mostrar os indicadores na tela | P | EMS-23, EMS-43 |
+
+### Sprint 10 — Entrega
+
+**Objetivo:** O sistema está funcionando, documentado e pronto para apresentar.
+
+| Tarefa | Tipo | Título | Tamanho | Depende de |
+| --- | --- | --- | --- | --- |
+| EMS-45 | Técnica | Revisar a segurança e a suíte de testes | M | EMS-18, EMS-34, EMS-42, EMS-44 |
+| EMS-46 | Técnica | Completar o pipeline | P | EMS-45 |
+| EMS-47 | Técnica | Fechar a documentação | P | EMS-45 |
+| EMS-48 | Técnica | Validar e publicar a versão 1.0 | P | EMS-46, EMS-47 |
+
+### Entregas que já dá para mostrar
+
+| Entrega | Fim de | O que funciona |
 | --- | --- | --- |
-| Stack | React, TypeScript, .NET, EF Core, PostgreSQL | TASK-002, TASK-003, TASK-012, TASK-013 |
-| Arquitetura backend | Cinco projetos com responsabilidades | TASK-006 a TASK-011 |
-| Arquitetura frontend | Estrutura de pastas e SPA | TASK-012, TASK-013 |
-| Usuários | CRUD | TASK-026 a TASK-030 |
-| Clientes PF/PJ | CRUD, filtros e paginação | TASK-031 a TASK-035 |
-| Produtos | CRUD sem estoque | TASK-036 a TASK-040 |
-| Pedidos | Itens, total e três status | TASK-041 a TASK-047 |
-| Dashboard | Cards/indicadores | TASK-048 a TASK-051 |
-| JWT | 15 minutos; claims `sub`, `email`, `role` | TASK-017, TASK-022, TASK-025 |
-| Refresh token | Sete dias, persistido e revogável | TASK-019 a TASK-021, TASK-025 |
-| RBAC | ADMIN e OPERATOR com matriz definida | TASK-022, TASK-028, TASK-033, TASK-038, TASK-045, TASK-049 |
-| Paginação/filtros | Diferenciais do produto | TASK-004 e tasks de consulta/UI |
-| Soft delete | Exclusão lógica | DEC-004, TASK-010, TASK-011 |
-| Segurança | BCrypt, JWT, HTTPS, CORS, rate limit, headers | TASK-005, TASK-016 a TASK-023, TASK-055 |
-| Testes | xUnit, integração, Vitest, RTL, Playwright | TASK-014, TASK-015, TASK-025, TASK-030, TASK-035, TASK-040, TASK-047, TASK-051 a TASK-054 |
-| Documentação | Setup, API, arquitetura, decisões e release | TASK-056, TASK-057, TASK-059 |
-| CI/CD | Critérios globais de build/testes/lint | DEC-021, TASK-059 |
-| Release | Build, testes, lint, segurança, docs e publicação | TASK-055, TASK-059, TASK-060 |
-
-## 4. Product Scope and Non-Goals
-
-### In scope
-
-- Login e sessão com JWT e refresh token.
-- Administração de usuários para ADMIN.
-- Clientes PF/PJ para ADMIN e OPERATOR.
-- Produtos sem estoque para ADMIN e OPERATOR.
-- Pedidos com itens, total e status Pendente, Concluído e Cancelado.
-- Dashboard com indicadores/cards.
-- Paginação, filtros, soft delete, validação, tratamento de erros e API documentada.
-- Testes unitários, integração, componentes e E2E dos fluxos definidos.
-
-### Out of scope or not assumed
-
-- Controle de estoque, explicitamente fora do MVP.
-- Pagamentos, frete, emissão fiscal, BI e integrações não mencionados na especificação.
-- Novos roles, novos status ou permissões por ação sem decisão.
-- Exclusão física quando o fluxo aprovado for soft delete.
-- Provider de cloud e plataforma de publicação sem decisão. Docker é usado só em desenvolvimento e testes (DEC-020).
-
-## 5. Architecture Guardrails
-
-### Backend
-
-```text
-Api → Application → Domain
-          ↑             ↑
-          └──── Infrastructure
-
-Shared deve conter apenas contratos realmente compartilhados.
-```
-
-- Regras de negócio pertencem a Domain/Application.
-- EF Core, Npgsql, BCrypt e JWT pertencem a Infrastructure.
-- HTTP, middleware, policies e composition root pertencem a Api.
-- O estilo de endpoint é controllers, conforme a `DEC-019`.
-
-### Frontend
-
-- `routes`, `pages`, `layouts`, `components`, `services`, `hooks`, `contexts`, `types`, `utils`, `validations` e `theme` devem receber responsabilidades separadas.
-- A API é a fonte de autorização; esconder botão no frontend não substitui policy no backend.
-- O caminho das rotas e o armazenamento de tokens seguem DEC-018 e DEC-013 aprovadas.
-
-## 6. Epics
-
-| Epic     | Nome                      | Estado  | Resultado esperado                                               |
-| -------- | ------------------------- | ------- | ---------------------------------------------------------------- |
-| EPIC-001 | Foundation                | DOING   | Base reproduzível, configuração, domínio, banco e frontend shell |
-| EPIC-002 | Authentication & Security | PARTIAL | Login, JWT, refresh/logout, RBAC e controles de segurança        |
-| EPIC-003 | User Management           | BLOCKED | CRUD de usuários para ADMIN                                      |
-| EPIC-004 | Client Management         | BLOCKED | CRUD de clientes PF/PJ                                           |
-| EPIC-005 | Product Management        | BLOCKED | CRUD de produtos sem estoque                                     |
-| EPIC-006 | Order Management          | BLOCKED | Pedidos transacionais, totais e status                           |
-| EPIC-007 | Dashboard                 | BLOCKED | Endpoint e cards de indicadores                                  |
-| EPIC-008 | Testing & Quality         | BLOCKED | xUnit, integração, RTL, Playwright e auditoria                   |
-| EPIC-009 | Documentation & Release   | BLOCKED | Documentação, CI/CD e release reproduzível                       |
-
-## 7. Features
-
-### EPIC-001 — Foundation
-
-- **FEAT-001.1 — Decision governance:** registrar decisões pendentes e dependências. Sem implementação de produto.
-- **FEAT-001.2 — Backend configuration:** packages, environment e configuração de banco/JWT.
-- **FEAT-001.3 — Domain and persistence:** entidades, relacionamentos, EF Core, migration e seed aprovado.
-- **FEAT-001.4 — Cross-cutting API:** erros, validação, paginação, filtros e pipeline HTTP.
-- **FEAT-001.5 — SPA foundation:** providers, router, layouts, tema e API client.
-- **FEAT-001.6 — Test foundation:** projetos e comandos de teste backend, frontend e E2E.
-
-### EPIC-002 — Authentication & Security
-
-- **FEAT-002.1 — Password and login:** BCrypt, credenciais e `POST /api/auth/login`.
-- **FEAT-002.2 — JWT:** emissão, claims, assinatura, expiração e validação.
-- **FEAT-002.3 — Refresh and logout:** persistência, sete dias, revogação e endpoints.
-- **FEAT-002.4 — RBAC:** matriz ADMIN/OPERATOR aplicada no backend.
-- **FEAT-002.5 — Frontend session:** contexto, login, renewal, logout e protected routes.
-- **FEAT-002.6 — Security controls:** HTTPS, CORS, rate limiting, headers e secrets.
-
-### EPIC-003 — User Management
-
-- **FEAT-003.1 — User API:** domain, DTOs, service, CRUD e soft delete.
-- **FEAT-003.2 — User UI:** listagem, filtros, paginação, formulário e detalhe.
-- **FEAT-003.3 — User quality:** testes de domínio, API, autorização e UI.
-
-### EPIC-004 — Client Management
-
-- **FEAT-004.1 — Client API:** PF/PJ, documentos, filtros e CRUD.
-- **FEAT-004.2 — Client UI:** listagem, formulário condicional e detalhe.
-- **FEAT-004.3 — Client quality:** validação, duplicidade, soft delete, RBAC e testes.
-
-### EPIC-005 — Product Management
-
-- **FEAT-005.1 — Product API:** produtos sem estoque, preço e CRUD.
-- **FEAT-005.2 — Product UI:** catálogo, filtros e formulário.
-- **FEAT-005.3 — Product quality:** preço, delete behavior, RBAC e testes.
-
-### EPIC-006 — Order Management
-
-- **FEAT-006.1 — Order domain:** Order, OrderItem, total, transação e status.
-- **FEAT-006.2 — Order API:** listagem, detalhe, create, update e status patch.
-- **FEAT-006.3 — Order UI:** consulta, criação e mudança de status.
-- **FEAT-006.4 — Order quality:** rollback, total, transições, concorrência e testes.
-
-### EPIC-007 — Dashboard
-
-- **FEAT-007.1 — Dashboard API:** métricas, query e endpoint protegido.
-- **FEAT-007.2 — Dashboard UI:** cards e estados de carregamento/erro/vazio.
-- **FEAT-007.3 — Dashboard quality:** cálculos, autorização e testes.
-
-### EPIC-008 — Testing & Quality
-
-- **FEAT-008.1 — Backend tests:** xUnit, integração e banco de teste.
-- **FEAT-008.2 — Frontend tests:** Vitest e React Testing Library.
-- **FEAT-008.3 — E2E tests:** Playwright para os seis fluxos da especificação.
-- **FEAT-008.4 — Quality/security:** lint, build, auditoria e evidências.
-
-### EPIC-009 — Documentation & Release
-
-- **FEAT-009.1 — Documentation:** README, setup, API, arquitetura e decisões.
-- **FEAT-009.2 — CI/CD:** restore, build, lint, testes e promotion gates.
-- **FEAT-009.3 — Release:** smoke tests, migrations, rollback e checklist.
-
-## 8. Task Index and Current Queue
-
-| ID       | Task                                              | Status  | Size | Depends on                                                                     |
-| -------- | ------------------------------------------------- | ------- | ---- | ------------------------------------------------------------------------------ |
-| TASK-001 | Consolidar baseline e decisões bloqueadoras       | DONE    | S    | —                                                                              |
-| TASK-002 | Configurar packages e ambiente do backend         | DOING   | M    | TASK-001, DEC-011, DEC-014, DEC-015, DEC-016, DEC-022, DEC-023                 |
-| TASK-003 | Registrar EF Core e Npgsql no backend             | PARTIAL | S    | TASK-002, DEC-019, DEC-022, DEC-023                                            |
-| TASK-004 | Definir contratos comuns de API                   | READY   | M    | TASK-001, DEC-001, DEC-002, DEC-003                                            |
-| TASK-005 | Configurar pipeline HTTP e segurança transversal  | BLOCKED | M    | TASK-002, TASK-003, DEC-001, DEC-014, DEC-015, DEC-016, DEC-024                |
-| TASK-006 | Criar entidade User e roles                       | PARTIAL | S    | TASK-001, DEC-003, DEC-004, DEC-010                                            |
-| TASK-007 | Criar entidade Client PF/PJ                       | READY   | S    | TASK-001, DEC-003, DEC-004, DEC-006                                            |
-| TASK-008 | Criar entidade Product sem estoque                | READY   | S    | TASK-001, DEC-003, DEC-004, DEC-007                                            |
-| TASK-009 | Criar entidades Order e OrderItem                 | READY   | M    | TASK-001, DEC-003, DEC-004, DEC-008, DEC-009                                   |
-| TASK-010 | Configurar DbContext e relacionamentos            | PARTIAL | M    | TASK-003, TASK-006 a TASK-009, DEC-004, DEC-005                                |
-| TASK-011 | Criar migration e seed aprovados                  | PARTIAL | M    | TASK-010, DEC-010, DEC-020, DEC-023                                            |
-| TASK-012 | Completar shell e providers da SPA                | READY   | M    | TASK-001, DEC-018, DEC-022                                                     |
-| TASK-013 | Criar API client e tratamento de erros            | BLOCKED | S    | TASK-004, DEC-001, DEC-013                                                     |
-| TASK-014 | Criar infraestrutura de testes backend            | PARTIAL | M    | TASK-001, DEC-020, DEC-021, DEC-022                                            |
-| TASK-015 | Criar infraestrutura Vitest/RTL e Playwright      | READY   | M    | TASK-001, DEC-020, DEC-021, DEC-022                                            |
-| TASK-016 | Implementar BCrypt password hasher                | PARTIAL | S    | TASK-002, DEC-010                                                              |
-| TASK-017 | Configurar serviço JWT e claims                   | PARTIAL | M    | TASK-002, DEC-011                                                              |
-| TASK-018 | Implementar login no backend                      | PARTIAL | M    | TASK-004, TASK-010, TASK-016, TASK-017, DEC-003, DEC-010                       |
-| TASK-019 | Implementar persistência e ciclo do refresh token | BLOCKED | M    | TASK-006, TASK-010, DEC-012                                                    |
-| TASK-020 | Implementar endpoint de refresh                   | BLOCKED | S    | TASK-004, TASK-019                                                             |
-| TASK-021 | Implementar logout e revogação                    | BLOCKED | S    | TASK-019, TASK-023, DEC-012                                                    |
-| TASK-022 | Configurar middleware JWT e policies RBAC         | BLOCKED | M    | TASK-017, DEC-010, DEC-011                                                     |
-| TASK-023 | Criar contexto de autenticação frontend           | BLOCKED | M    | TASK-013, TASK-018, TASK-020, TASK-021, DEC-013                                |
-| TASK-024 | Criar login e protected routes                    | BLOCKED | M    | TASK-012, TASK-022, TASK-023, DEC-018                                          |
-| TASK-025 | Criar testes de autenticação e autorização        | BLOCKED | M    | TASK-014, TASK-015, TASK-018 a TASK-024                                        |
-| TASK-026 | Criar DTOs e validação de User                    | BLOCKED | S    | TASK-004, TASK-006, DEC-003, DEC-010                                           |
-| TASK-027 | Implementar consultas de User                     | BLOCKED | M    | TASK-010, TASK-026, DEC-002, DEC-004                                           |
-| TASK-028 | Expor CRUD de Users para ADMIN                    | BLOCKED | M    | TASK-022, TASK-026, TASK-027, DEC-001, DEC-004                                 |
-| TASK-029 | Criar telas de User Management                    | BLOCKED | M    | TASK-013, TASK-024, TASK-028, DEC-018                                          |
-| TASK-030 | Testar User Management                            | BLOCKED | M    | TASK-014, TASK-015, TASK-028, TASK-029                                         |
-| TASK-031 | Criar DTOs e validação de Client                  | BLOCKED | S    | TASK-004, TASK-007, DEC-003, DEC-006                                           |
-| TASK-032 | Implementar service de Client                     | BLOCKED | M    | TASK-010, TASK-031, DEC-002, DEC-004, DEC-005, DEC-006                         |
-| TASK-033 | Expor CRUD de Clients                             | BLOCKED | M    | TASK-022, TASK-031, TASK-032                                                   |
-| TASK-034 | Criar telas de Client Management                  | BLOCKED | M    | TASK-013, TASK-033, DEC-018                                                    |
-| TASK-035 | Testar Client Management                          | BLOCKED | M    | TASK-014, TASK-015, TASK-033, TASK-034                                         |
-| TASK-036 | Criar DTOs e validação de Product                 | BLOCKED | S    | TASK-004, TASK-008, DEC-003, DEC-007                                           |
-| TASK-037 | Implementar service de Product                    | BLOCKED | M    | TASK-010, TASK-036, DEC-002, DEC-004, DEC-005, DEC-007                         |
-| TASK-038 | Expor CRUD de Products                            | BLOCKED | M    | TASK-022, TASK-036, TASK-037                                                   |
-| TASK-039 | Criar telas de Product Management                 | BLOCKED | M    | TASK-013, TASK-038, DEC-018                                                    |
-| TASK-040 | Testar Product Management                         | BLOCKED | M    | TASK-014, TASK-015, TASK-038, TASK-039                                         |
-| TASK-041 | Definir contratos e regras de Order               | BLOCKED | M    | TASK-001, TASK-009, DEC-003, DEC-007, DEC-008, DEC-009                         |
-| TASK-042 | Implementar consultas de Order                    | BLOCKED | M    | TASK-010, TASK-041, DEC-002, DEC-005                                           |
-| TASK-043 | Implementar criação transacional e total          | BLOCKED | M    | TASK-041, TASK-042, DEC-007, DEC-009                                           |
-| TASK-044 | Implementar transições de status                  | BLOCKED | M    | TASK-041, TASK-042, DEC-008                                                    |
-| TASK-045 | Expor APIs de Orders                              | BLOCKED | M    | TASK-022, TASK-041 a TASK-044, DEC-001, DEC-002                                |
-| TASK-046 | Criar telas de Order Management                   | BLOCKED | M    | TASK-013, TASK-045, DEC-018                                                    |
-| TASK-047 | Testar Order Management                           | BLOCKED | L    | TASK-014, TASK-015, TASK-043 a TASK-046                                        |
-| TASK-048 | Definir métricas do Dashboard                     | READY   | S    | TASK-001, DEC-007, DEC-017                                                     |
-| TASK-049 | Implementar query e endpoint do Dashboard         | BLOCKED | M    | TASK-022, TASK-042, TASK-048                                                   |
-| TASK-050 | Criar tela de Dashboard                           | BLOCKED | M    | TASK-013, TASK-049, DEC-018                                                    |
-| TASK-051 | Testar Dashboard                                  | BLOCKED | M    | TASK-014, TASK-015, TASK-049, TASK-050                                         |
-| TASK-052 | Consolidar testes backend por camadas             | BLOCKED | M    | TASK-014, TASK-025, TASK-030, TASK-035, TASK-040, TASK-047, TASK-051           |
-| TASK-053 | Consolidar testes frontend                        | BLOCKED | M    | TASK-015, TASK-023, TASK-029, TASK-034, TASK-039, TASK-046, TASK-050           |
-| TASK-054 | Automatizar E2E dos seis fluxos                   | BLOCKED | L    | TASK-015, TASK-025, TASK-030, TASK-035, TASK-040, TASK-047, TASK-051           |
-| TASK-055 | Executar hardening e auditoria                    | BLOCKED | M    | TASK-005, TASK-016 a TASK-025, DEC-014 a DEC-016, DEC-024                      |
-| TASK-056 | Atualizar README e setup                          | BLOCKED | M    | TASK-002, TASK-011, DEC-020, DEC-023                                           |
-| TASK-057 | Documentar API, arquitetura e decisões            | BLOCKED | M    | TASK-001, TASK-004, TASK-022, TASK-028, TASK-033, TASK-038, TASK-045, TASK-049 |
-| TASK-058 | Criar pipeline CI/CD                              | BLOCKED | M    | DEC-021, TASK-014, TASK-015, TASK-052 a TASK-055                               |
-| TASK-059 | Executar release checklist e smoke tests          | BLOCKED | M    | TASK-055 a TASK-058, DEC-017, DEC-021, DEC-023                                 |
-| TASK-060 | Fechar rastreabilidade e readiness                | BLOCKED | S    | TASK-059                                                                       |
-
-**Current task:** `TASK-002`  
-**Next task:** `TASK-014`  
-**Current epic:** EPIC-001 — Foundation  
-**Current feature:** FEAT-001.2 — Backend configuration
-
-# TASK-001 — Consolidar baseline e decisões bloqueadoras
+| 1 | EMS-24 | Login completo, da tela ao banco, com testes |
+| 2 | EMS-31 | Primeiro cadastro completo, o de clientes |
+| 3 | EMS-42 | Cadastros e pedidos |
+| Versão 1.0 | EMS-48 | Sistema inteiro |
 
-STATUS: DONE
+## Perguntas em aberto
 
-EPIC: EPIC-001
+Precisam de resposta antes da tarefa indicada.
 
-FEATURE: FEAT-001.1
+| Pergunta | Antes de |
+| --- | --- |
+| Qual custo usar no BCrypt? A DEC-010 não define. | EMS-4 |
+| O que responder a um logout repetido? | EMS-14 |
+| Dois produtos podem ter o mesmo nome? | EMS-35 |
+| O que fazer se o mesmo pedido for enviado duas vezes? | EMS-38 |
 
-SIZE: S
+## Tarefas
 
-DEPENDS ON: —
+# Sprint 1 — Preparar o terreno
 
-## CONTEXTO
+## EMS-1 — Alinhar as variáveis do usuário inicial
 
-O assessment identificou lacunas que afetam contratos, persistência, segurança e release. A especificação não define todos os detalhes necessários para implementação. Sem um registro explícito, o desenvolvedor poderia introduzir regras silenciosamente e o QA não teria uma referência para verificar a decisão.
+**Tipo:** Correção · **Tamanho:** P · **Depende de:** nenhuma · **Decisões:** DEC-010, DEC-023
 
-## OBJETIVO
+Quem segue o `.env.example` não consegue subir a API: o exemplo e a documentação usam `ADMIN_SEED_*`, mas o código procura outros nomes.
 
-Criar um log versionado para `DEC-001` a `DEC-024`, preservando a distinção entre requisito confirmado, decisão pendente, sugestão e melhoria.
+**Critérios de aceite**
 
-## O QUE VOCÊ DEVE FAZER
+- [ ] Código, `.env.example` e `backend-configuration.md` usam `ADMIN_SEED_EMAIL` e `ADMIN_SEED_PASSWORD`.
+- [ ] O seed cria só o administrador, com e-mail e senha vindos do ambiente, e só em Development/Test.
+- [ ] Se faltar uma variável, a mensagem de erro diz qual é, sem mostrar valores.
+- [ ] A observação sobre nomes diferentes sai da documentação.
 
-1. Criar `docs/decisions/`.
-2. Criar um registro por decisão com ID, status, data, responsável, contexto, decisão, justificativa, impacto e tasks afetadas.
-3. Para futuras lacunas, registrar como `PENDING` qualquer decisão ainda não aprovada.
-4. Marcar explicitamente as decisões já confirmadas na especificação.
-5. Atualizar as referências do backlog somente para decisões aprovadas.
-6. Listar as tasks que permanecem bloqueadas.
+**Testes**
 
-## ONDE TRABALHAR
+- Conferência manual: banco vazio com e sem as variáveis. O teste automático vem na EMS-11.
 
-- `docs/decisions/`
-- `docs/DEVELOPMENT_BACKLOG.md`
+**Fora desta tarefa:** Mudar o cadastro de usuários.
 
-## NÃO FAÇA
+## EMS-2 — Validar o build e auditar as dependências
 
-- Não implementar endpoints, entidades, migrations ou telas.
-- Não alterar `Especificacao_Sistema_Gestao_Empresarial.md`.
-- Não escolher uma opção sem aprovação.
-- Não transformar sugestões em requisitos.
+**Tipo:** Técnica · **Tamanho:** P · **Depende de:** nenhuma · **Decisões:** DEC-022
 
-## REGRAS TÉCNICAS
+Existe um alerta de segurança alto no `Microsoft.OpenApi`, sem decisão desde 01/10/2026. O time precisa saber se corrige agora ou se aceita o risco por um tempo.
 
-- Requisitos confirmados da especificação não podem ser contraditos silenciosamente.
-- `DECISION_REQUIRED` deve ser usado para toda lacuna relevante.
-- Cada decisão deve ter owner, data, status e impacto.
-- A decisão deve referenciar a task que libera ou bloqueia.
+**Critérios de aceite**
 
-## CRITÉRIOS DE ACEITE
+- [ ] Restore e build passam com o SDK do `global.json`, e o resultado está registrado.
+- [ ] A auditoria foi refeita e `dependency-findings.md` está com a data nova.
+- [ ] O alerta do `Microsoft.OpenApi` tem uma decisão escrita, com o motivo.
 
-- [x] Existem registros para DEC-001 a DEC-024.
-- [x] Cada registro possui status, responsável, data, impacto e tasks afetadas.
-- [x] Nenhuma decisão pendente está apresentada como aprovada.
-- [x] Sugestões estão marcadas como não requisito.
-- [x] O backlog identifica a próxima task READY.
+**Testes**
 
-## TESTES OBRIGATÓRIOS
+- `dotnet restore`, `dotnet build` e `dotnet list package --vulnerable --include-transitive`.
 
-- [x] Revisão documental de IDs e links.
-- [x] Conferência de que todos os DEC referenciados existem.
-- [x] Revisão do diff para confirmar que nenhum código de aplicação foi alterado.
+**Fora desta tarefa:** Atualizar todos os pacotes de uma vez.
 
-## COMO VALIDAR
+## EMS-3 — Rodar o backend do zero na máquina local
 
-- Revisão documental e inspeção do diff.
-- Não há script de teste específico para esta task.
-- Comandos de build não são necessários para validar um documento.
+**Tipo:** Técnica · **Tamanho:** P · **Depende de:** EMS-1, EMS-2 · **Decisões:** DEC-011, DEC-020, DEC-023
 
-## EVIDÊNCIAS
+Um colega novo deve conseguir rodar a API seguindo só a documentação.
 
-- `docs/decisions/README.md` e DEC-001 a DEC-024.
-- Data e responsável em cada decisão.
-- Diff revisável.
-- Tasks liberadas e bloqueadas atualizadas.
+**Critérios de aceite**
 
-## DEFINITION OF DONE
+- [ ] O passo a passo cobre banco, segredos, migration e execução.
+- [ ] Um login feito à mão retorna 200 com o administrador criado pelo seed.
+- [ ] Sem a chave do JWT, a API não sobe e o erro é claro.
+- [ ] Nenhuma senha ou chave real foi para o Git.
+- [ ] A solução não aponta para arquivos que não existem em um clone novo, como o `.env`.
 
-- [x] Decisões registradas e revisadas.
-- [x] Dependências atualizadas.
-- [x] Nenhum arquivo de código de aplicação alterado.
-- [x] Próxima task identificada.
+**Testes**
 
-## PRÓXIMA TASK
+- Seguir o passo a passo com um banco vazio.
 
-TASK-002 — Configurar packages e ambiente do backend, após a aprovação das decisões relevantes.
+**Fora desta tarefa:** Publicar em servidor.
 
-# TASK-002 — Configurar packages e ambiente do backend
+## EMS-4 — Criar o primeiro teste unitário: PasswordHasher
 
-STATUS: DOING
+**Tipo:** Técnica · **Tamanho:** P · **Depende de:** EMS-2 · **Decisões:** DEC-010
 
-EPIC: EPIC-001
+O projeto de testes existe, mas está vazio. Começamos por uma classe pequena, que não depende de banco nem de internet.
 
-FEATURE: FEAT-001.2
+**Critérios de aceite**
 
-SIZE: M
+- [ ] `dotnet test` encontra e executa os testes.
+- [ ] Os testes têm nomes que explicam o cenário e seguem Arrange/Act/Assert.
+- [ ] O custo do BCrypt foi conferido e a escolha está registrada. A DEC-010 não define um número.
+- [ ] O comando de teste está no README.
 
-DEPENDS ON: TASK-001, DEC-011, DEC-014, DEC-015, DEC-016, DEC-022, DEC-023
+**Testes**
 
-## CONTEXTO
+- Senha certa é aceita.
+- Senha errada é recusada.
+- O hash nunca é igual à senha.
+- A mesma senha gera hashes diferentes.
+- Entrada vazia tem comportamento definido.
 
-As packages de EF Core, Npgsql, JWT e BCrypt e as classes de configuração já existem. Falta alinhar as variáveis do seed, revisar a auditoria de dependências e registrar o resultado do build.
+**Fora desta tarefa:** Testes com banco.
 
-## OBJETIVO
+## EMS-5 — Rodar build e testes a cada pull request
 
-Adicionar somente as dependências aprovadas e criar uma configuração de ambiente reproduzível, sem secrets no repositório.
+**Tipo:** Técnica · **Tamanho:** P · **Depende de:** EMS-4 · **Decisões:** DEC-021, DEC-022
 
-## O QUE VOCÊ DEVE FAZER
+O time quer saber que algo quebrou antes do merge, e não depois.
 
-1. Registrar as versões de runtime e packages aprovadas.
-2. Adicionar packages de EF Core/Npgsql, JWT e BCrypt somente se compatível com a decisão.
-3. Criar bindings de configuração para banco, JWT, CORS, rate limit e headers.
-4. Criar exemplo de ambiente sem valores sensíveis.
-5. Verificar dependências vulneráveis e registrar o resultado.
-6. Atualizar documentação de configuração.
+**Critérios de aceite**
 
-## ONDE TRABALHAR
+- [ ] O GitHub Actions executa restore, build e testes do backend em pull requests e na `main`.
+- [ ] Um teste quebrado deixa o pull request vermelho.
+- [ ] Nenhum segredo aparece no arquivo ou nos logs.
 
-- `backend/src/EnterpriseManagement.Api/EnterpriseManagement.Api.csproj`
-- `backend/src/EnterpriseManagement.Infrastructure/EnterpriseManagement.Infrastructure.csproj`
-- `backend/src/EnterpriseManagement.Api/appsettings*.json`
-- Configuração de ambiente local
-- `docs/`
+**Testes**
 
-## NÃO FAÇA
+- Abrir um pull request com um teste quebrado de propósito, ver falhar e corrigir.
 
-- Não criar novamente os cinco projetos.
-- Não escolher issuer, audience, algoritmo ou chave sem DEC-011.
-- Não commitar senha, connection string real ou signing key.
-- Não corrigir dependências com update cego.
+**Fora desta tarefa:** Frontend, Playwright e publicação.
 
-## REGRAS TÉCNICAS
+# Sprint 2 — Login no backend
 
-- JWT deve ter expiração de 15 minutos e claims `sub`, `email`, `role`.
-- Senhas devem usar BCrypt.
-- HTTPS, CORS, rate limiting e headers são requisitos da especificação.
-- Valores específicos de ambiente seguem DEC-011, DEC-014, DEC-015, DEC-016 e DEC-023 aprovadas.
+## EMS-6 — A validade do token ignora a configuração
 
-## CRITÉRIOS DE ACEITE
+**Tipo:** Bug · **Tamanho:** P · **Depende de:** EMS-4 · **Decisões:** DEC-011
 
-- [ ] Restore e build continuam funcionando.
-- [ ] A configuração pode ser carregada por ambiente.
-- [ ] Não existe secret no repositório.
-- [ ] Findings de dependência têm status, impacto e decisão.
-- [ ] O comando de restore está documentado.
+Ao mudar `AccessTokenMinutes` no `appsettings.json`, o token continua durando 15 minutos. O `ExpiresIn` da resposta também não acompanha.
 
-## TESTES OBRIGATÓRIOS
+**Critérios de aceite**
 
-- Teste de configuração de Options para cada binding aprovado.
-- Teste de que secrets ausentes produzem erro de configuração seguro, se aplicável.
-- Auditoria de packages NuGet e npm quando relacionada ao backend.
+- [ ] A validade do token e o `ExpiresIn` seguem a configuração, com 15 minutos como valor do projeto.
+- [ ] A tolerância de relógio também vem da configuração.
+- [ ] Chave com menos de 32 bytes impede a API de subir, com erro claro.
+- [ ] Existe um teste que falhava antes da correção e passa depois.
 
-## COMO VALIDAR
+**Testes**
 
-```text
-dotnet restore EnterpriseManagement.slnx
-dotnet build EnterpriseManagement.slnx
-dotnet list EnterpriseManagement.slnx package --vulnerable --include-transitive
-```
+- O token leva `sub`, `email` e `role`, com emissor e audiência certos.
+- Validade diferente na configuração muda o token.
+- Token expirado ou com assinatura errada é recusado.
 
-## EVIDÊNCIAS
+**Fora desta tarefa:** Refresh token.
 
-- Diff de manifests.
-- Configuração de exemplo.
-- Saída de restore/build/auditoria.
-- Registro das decisões aplicadas.
+## EMS-7 — Restringir os perfis a ADMIN e OPERATOR
 
-## DEFINITION OF DONE
+**Tipo:** História · **Tamanho:** P · **Depende de:** EMS-4 · **Decisões:** DEC-003, DEC-004, DEC-010
 
-- [ ] Packages e configuração aprovadas.
-- [ ] Build passa.
-- [ ] Secrets ausentes do repositório.
-- [ ] Findings registrados.
+Hoje o perfil é um texto livre, então um erro de digitação cria um perfil que não existe.
 
-## PRÓXIMA TASK
+**Critérios de aceite**
 
-TASK-003 — Registrar EF Core e Npgsql no backend.
+- [ ] Só existem os perfis ADMIN e OPERATOR, com esses nomes também no banco e no token.
+- [ ] E-mail é gravado em minúsculas e é único.
+- [ ] Os limites do banco seguem a DEC-003: nome com até 120 caracteres e e-mail com até 254.
+- [ ] Consultas normais não trazem usuário excluído.
+- [ ] A migration aplica em banco vazio e em banco com o usuário inicial.
 
-# TASK-003 — Registrar EF Core e Npgsql no backend
+**Testes**
 
-STATUS: PARTIAL
+- Usuário válido.
+- Perfil inválido.
+- E-mail com maiúsculas.
 
-EPIC: EPIC-001
+**Fora desta tarefa:** Tela ou API de usuários.
 
-FEATURE: FEAT-001.2
+## EMS-8 — Padronizar as respostas de erro da API
 
-SIZE: S
+**Tipo:** História · **Tamanho:** M · **Depende de:** EMS-4 · **Decisões:** DEC-001, DEC-024
 
-DEPENDS ON: TASK-002, DEC-019, DEC-022, DEC-023
+O frontend precisa tratar erros de um jeito só, e o suporte precisa localizar a requisição que falhou.
 
-## CONTEXTO
+**Critérios de aceite**
 
-O `ApplicationDbContext` já está em Infrastructure e registrado no `Api` com Npgsql. Falta o teste que confirma o registro.
+- [ ] Erros saem em `application/problem+json`, com os campos da DEC-001.
+- [ ] Erro de validação informa o campo.
+- [ ] Toda resposta traz o `X-Correlation-ID`, recebido ou gerado, e ele também aparece no erro.
+- [ ] Em produção, nenhum erro mostra stack trace.
 
-## OBJETIVO
+**Testes**
 
-Registrar as packages de persistência e o `DbContext` no container de DI, sem criar ainda o modelo completo.
+- Mapeamento de 400, 401, 403, 404, 409 e 500.
+- Correlation ID recebido e gerado.
 
-## O QUE VOCÊ DEVE FAZER
+**Fora desta tarefa:** Regras de cada módulo.
 
-1. Adicionar as referências EF Core/Npgsql aprovadas.
-2. Criar o `DbContext` no projeto Infrastructure.
-3. Registrar o contexto no `Api` usando a connection string de ambiente.
-4. Configurar design-time factory se necessária para migrations.
-5. Criar teste de registro e resolução do contexto.
-6. Manter apenas `User` no contexto até as tarefas TASK-007 a TASK-009.
+## EMS-9 — O login revela quais e-mails estão cadastrados
 
-## ONDE TRABALHAR
+**Tipo:** Bug · **Tamanho:** P · **Depende de:** EMS-8 · **Decisões:** DEC-001
 
-- `backend/src/EnterpriseManagement.Infrastructure/`
-- `backend/src/EnterpriseManagement.Api/Program.cs`
-- `.csproj` correspondentes
+O QA percebeu que a resposta para e-mail inexistente é diferente da resposta para senha errada. Com isso, dá para descobrir quem tem conta.
 
-## NÃO FAÇA
+**Critérios de aceite**
 
-- Não criar novas tabelas ou migrations nesta task.
-- Não adicionar outras entidades de negócio.
-- Não usar InMemory ou SQLite como substituto silencioso do PostgreSQL.
+- [ ] Os dois casos retornam 401 com o mesmo conteúdo, fora o identificador da requisição.
+- [ ] Existe um teste que falhava antes da correção e passa depois.
 
-## REGRAS TÉCNICAS
+**Testes**
 
-- Provider deve ser PostgreSQL conforme a especificação.
-- Dependências de Infrastructure não devem entrar em Domain.
-- Connection string vem de configuração externa.
+- E-mail inexistente e senha errada, comparando as duas respostas.
 
-## CRITÉRIOS DE ACEITE
+**Fora desta tarefa:** Bloqueio de conta por tentativas.
 
-- [ ] `DbContext` é resolvido pelo container de DI.
-- [ ] Provider e conexão podem ser configurados por ambiente.
-- [ ] Build e teste de registro passam.
-- [ ] Nenhuma entidade além de `User` foi adicionada antes da sua tarefa.
+## EMS-10 — Completar as regras do login
 
-## TESTES OBRIGATÓRIOS
+**Tipo:** História · **Tamanho:** M · **Depende de:** EMS-6, EMS-7, EMS-9 · **Decisões:** DEC-003, DEC-010, DEC-019, DEC-024
 
-- Teste unitário de registro do `DbContext`.
-- Teste de configuração inválida sem expor connection string.
+Como usuário, quero entrar com meu e-mail e senha. Hoje a regra está dentro do controller e alguns casos não são tratados.
 
-## COMO VALIDAR
+**Critérios de aceite**
 
-```text
-dotnet build EnterpriseManagement.slnx
-dotnet test EnterpriseManagement.slnx
-```
+- [ ] A regra do login fica na camada Application, e o controller cuida só do HTTP.
+- [ ] Os dados de entrada têm um contrato próprio do projeto, com validação.
+- [ ] O e-mail funciona com maiúsculas ou minúsculas.
+- [ ] Usuário excluído não entra.
+- [ ] Sucesso e falha geram registro de auditoria, sem senha nem token.
 
-## EVIDÊNCIAS
+**Testes**
 
-- Diff de `.csproj` e `Program.cs`.
-- Teste de resolução do contexto.
-- ConfiguraçãoUsed no log sem segredo.
+- Unitários com mock: sucesso, e-mail inexistente, senha errada e usuário excluído.
+- Dados de entrada inválidos.
 
-## DEFINITION OF DONE
+**Fora desta tarefa:** Refresh token e cookies.
 
-- [ ] EF Core/Npgsql registrados.
-- [ ] DbContext testado.
-- [ ] Nenhuma migration criada.
+## EMS-11 — Testar o login com um PostgreSQL de verdade
 
-## PRÓXIMA TASK
+**Tipo:** Técnica · **Tamanho:** M · **Depende de:** EMS-1, EMS-10 · **Decisões:** DEC-020, DEC-023
 
-TASK-004 — Definir contratos comuns de API.
+Os mocks não mostram problema de banco, de migration nem de configuração. Precisamos de um teste que passe por tudo.
 
-# TASK-004 — Definir contratos comuns de API
+**Critérios de aceite**
 
-STATUS: READY
+- [ ] Os testes sobem um PostgreSQL próprio com Testcontainers e apagam só o que criaram.
+- [ ] Um teste não interfere no outro.
+- [ ] As migrations são aplicadas no banco de teste.
+- [ ] Os testes também rodam no GitHub Actions.
+- [ ] O pré-requisito do Docker está documentado.
 
-EPIC: EPIC-001
+**Testes**
 
-FEATURE: FEAT-001.4
+- `POST /api/auth/login` com sucesso e com falha.
+- Seed com variáveis, sem variáveis e com banco já preenchido.
+- O `ApplicationDbContext` é criado pela API.
 
-SIZE: M
+**Fora desta tarefa:** EF InMemory ou SQLite.
 
-DEPENDS ON: TASK-001, DEC-001, DEC-002, DEC-003
+# Sprint 3 — Sessão e segurança
 
-## CONTEXTO
+## EMS-12 — Guardar e renovar a sessão do usuário
 
-O formato de erro e os status codes estão na DEC-001, a paginação e os filtros na DEC-002, e os DTOs na DEC-003. Falta implementar esses contratos antes dos próximos endpoints.
+**Tipo:** História · **Tamanho:** M · **Depende de:** EMS-11 · **Decisões:** DEC-012
 
-## OBJETIVO
+O token de acesso dura 15 minutos. Sem renovação, o usuário teria que entrar de novo várias vezes por dia.
 
-Documentar e implementar os contratos transversais que serão reutilizados por todas as APIs.
+**Critérios de aceite**
 
-## O QUE VOCÊ DEVE FAZER
+- [ ] O refresh token é aleatório, dura sete dias e só o hash SHA-256 vai para o banco.
+- [ ] Cada renovação troca o token e invalida o anterior.
+- [ ] Token expirado, revogado ou já usado é recusado.
+- [ ] Existe uma sessão ativa por usuário.
 
-1. Registrar o formato de erro aprovado.
-2. Mapear status codes para validação, autenticação, autorização, conflito e not found.
-3. Definir query e response de paginação.
-4. Definir filtros e ordenação por recurso.
-5. Criar tipos/validadores comuns na camada apropriada.
-6. Criar testes de contrato e serialização.
+**Testes**
 
-## ONDE TRABALHAR
+- Emitir, renovar, expirar, revogar e reutilizar.
+- Duas renovações ao mesmo tempo.
 
-- `backend/src/EnterpriseManagement.Shared/` ou `Application/`
-- `backend/src/EnterpriseManagement.Api/`
-- `frontend/src/types/` e `frontend/src/services/`
-- Documentação de API
+**Fora desta tarefa:** Endpoints e tela.
 
-## NÃO FAÇA
+## EMS-13 — Entregar a sessão por cookies seguros
 
-- Não implementar regras específicas de User, Client, Product ou Order.
-- Não inventar envelope, defaults ou limites.
-- Não escolher status codes apenas por conveniência da biblioteca.
+**Tipo:** História · **Tamanho:** G · **Depende de:** EMS-12 · **Decisões:** DEC-012, DEC-013
 
-## REGRAS TÉCNICAS
+Tokens no JSON podem ser lidos por um script malicioso. A sessão deve ficar em cookies que o JavaScript não lê.
 
-- Paginação e filtros seguem a DEC-002.
-- Nenhum secret deve aparecer em error response.
-- A API deve documentar requests, responses e erros.
+**Critérios de aceite**
 
-## CRITÉRIOS DE ACEITE
+- [ ] Login e `POST /api/auth/refresh` gravam os cookies com `HttpOnly`, `Secure` e `SameSite=Lax`.
+- [ ] Nenhuma resposta mostra tokens no JSON.
+- [ ] A API reconhece a sessão pelo cookie.
+- [ ] Requisições que alteram dados exigem a proteção CSRF.
+- [ ] Os endpoints estão no OpenAPI.
 
-- [ ] Formato de erro está documentado e implementado.
-- [ ] Status codes têm semântica aprovada.
-- [ ] Paginação e filtros possuem nomes, defaults e limites aprovados.
-- [ ] Testes cobrem serialização de sucesso e erro.
+**Testes**
 
-## TESTES OBRIGATÓRIOS
+- Atributos dos cookies.
+- Refresh válido, ausente, expirado e revogado.
+- Requisição com e sem CSRF.
 
-- Teste de response de lista paginada.
-- Teste de erro de validação.
-- Teste de error mapping para 401, 403 e 404.
+**Fora desta tarefa:** Tela de login.
 
-## COMO VALIDAR
+## EMS-14 — Sair do sistema
 
-```text
-dotnet build EnterpriseManagement.slnx
-dotnet test EnterpriseManagement.slnx
-```
+**Tipo:** História · **Tamanho:** P · **Depende de:** EMS-13 · **Decisões:** DEC-012, DEC-013
 
-## EVIDÊNCIAS
+Como usuário, quero encerrar minha sessão ao sair de um computador compartilhado.
 
-- Contrato de API.
-- Testes.
-- Exemplo sanitizado de request e response.
+**Critérios de aceite**
 
-## DEFINITION OF DONE
+- [ ] `POST /api/auth/logout` revoga a sessão e limpa os cookies.
+- [ ] Depois do logout, o refresh é recusado.
+- [ ] O comportamento de um segundo logout seguido está definido e documentado.
 
-- [ ] DEC-001 a DEC-003 aplicadas.
-- [ ] Contrato documentado.
-- [ ] Testes de contrato passam.
+**Testes**
 
-## PRÓXIMA TASK
-
-TASK-005 — Configurar pipeline HTTP e segurança transversal.
-
-# TASK-005 — Configurar pipeline HTTP e segurança transversal
-
-STATUS: BLOCKED
-
-EPIC: EPIC-001
-
-FEATURE: FEAT-001.4
-
-SIZE: M
-
-DEPENDS ON: TASK-002, TASK-003, DEC-001, DEC-014, DEC-015, DEC-016, DEC-024
-
-## CONTEXTO
-
-As opções de CORS, rate limit e headers já são lidas da configuração, mas ainda não são aplicadas no pipeline. Também falta o tratamento de erro padronizado.
-
-## OBJETIVO
-
-Configurar o host para que endpoints futuros utilizem um pipeline coerente, seguro e testável.
-
-## O QUE VOCÊ DEVE FAZER
-
-1. Registrar o `DbContext` e configurações aprovadas.
-2. Configurar HTTPS e, se aprovado, HSTS.
-3. Configurar CORS com origens explícitas.
-4. Configurar rate limiting conforme DEC-015.
-5. Configurar headers de segurança conforme DEC-016.
-6. Registrar exception handler e logging sem dados sensíveis.
-7. Manter OpenAPI conforme a decisão de documentação.
-
-## ONDE TRABALHAR
-
-- `backend/src/EnterpriseManagement.Api/Program.cs`
-- `backend/src/EnterpriseManagement.Api/appsettings*.json`
-- Middlewares/options do projeto Api
-
-## NÃO FAÇA
-
-- Não implementar endpoints de negócio.
-- Não escolher origem CORS ou limite sem decisão.
-- Não expor stack trace em produção.
-
-## REGRAS TÉCNICAS
-
-- HTTPS é requisito.
-- CORS, rate limiting e headers são requisitos.
-- Erros devem seguir TASK-004.
-- AllowedHosts deve ter comportamento documentado por ambiente.
-
-## CRITÉRIOS DE ACEITE
-
-- [ ] Pipeline inicia sem erro.
-- [ ] CORS rejeita origem não aprovada.
-- [ ] Rate limiting está aplicado conforme decisão.
-- [ ] Headers são retornados conforme decisão.
-
-## TESTES OBRIGATÓRIOS
-
-- Teste de CORS permitido e rejeitado.
-- Teste de headers.
-- Teste de rate limit.
-- Teste de HTTPS/redirection e error response.
-
-## COMO VALIDAR
-
-```text
-dotnet build EnterpriseManagement.slnx
-dotnet test EnterpriseManagement.slnx
-```
-
-## EVIDÊNCIAS
-
-- Headers capturados.
-- Testes de pipeline.
-- Configuração por ambiente.
-
-## DEFINITION OF DONE
-
-- [ ] Pipeline seguro configurado.
-- [ ] Decisões de segurança aplicadas.
-- [ ] Testes relevantes passam.
-
-## PRÓXIMA TASK
-
-TASK-006 — Criar entidade User e roles.
-
-# TASK-006 — Criar entidade User e roles
-
-STATUS: PARTIAL
-
-EPIC: EPIC-001
-
-FEATURE: FEAT-001.3
-
-SIZE: S
-
-DEPENDS ON: TASK-001, DEC-003, DEC-004, DEC-010
-
-## CONTEXTO
-
-A especificação define User com `Id`, `Name`, `Email`, `PasswordHash`, `Role`, `RefreshToken`, `RefreshTokenExpiresAt`, `IsDeleted`, `CreatedAt` e `UpdatedAt`. Email único, política de senha e proteção do último ADMIN estão definidos na DEC-010. A entidade já existe, e a role ainda é um texto livre.
-
-## OBJETIVO
-
-Criar a entidade de domínio e os enums de role sem adicionar campos não aprovados.
-
-## O QUE VOCÊ DEVE FAZER
-
-1. Criar a entidade User em Domain.
-2. Criar roles ADMIN e OPERATOR.
-3. Mapear apenas os campos confirmados e os que forem aprovados em DEC-003/004/010.
-4. Adicionar invariantes de domínio explicitamente aprovadas.
-5. Criar testes de construção e role inválida.
-
-## ONDE TRABALHAR
-
-- `backend/src/EnterpriseManagement.Domain/`
-
-## NÃO FAÇA
-
-- Não mapear EF Core nesta task.
-- Não criar migration.
-- Seguir a DEC-010 para email único, senha e último ADMIN.
-- Não adicionar MFA, OAuth ou recuperação de senha.
-
-## REGRAS TÉCNICAS
-
-- Roles confirmados são ADMIN e OPERATOR.
-- `IsDeleted`, `CreatedAt` e `UpdatedAt` existem em User conforme a especificação.
-- PasswordHash não é senha plaintext.
-
-## CRITÉRIOS DE ACEITE
-
-- [ ] User contém todos os campos confirmados.
-- [ ] Roles são exatamente ADMIN e OPERATOR.
-- [ ] Nenhum campo extra sem decisão.
-- [ ] Testes unitários de invariants passam.
-
-## TESTES OBRIGATÓRIOS
-
-- Construção válida.
-- Role inválida.
-- Campos obrigatórios conforme contrato aprovado.
-
-## COMO VALIDAR
-
-```text
-dotnet build EnterpriseManagement.slnx
-dotnet test EnterpriseManagement.slnx
-```
-
-## EVIDÊNCIAS
-
-- Arquivo de domínio.
-- Testes unitários.
-- Decisões aplicadas.
-
-## DEFINITION OF DONE
-
-- [ ] Entidade User criada.
-- [ ] Roles criados.
-- [ ] Nenhuma responsabilidade de EF/Http adicionada.
-
-## PRÓXIMA TASK
-
-TASK-007 — Criar entidade Client PF/PJ.
-
-# TASK-007 — Criar entidade Client PF/PJ
-
-STATUS: READY
-
-EPIC: EPIC-001
-
-FEATURE: FEAT-001.3
-
-SIZE: S
-
-DEPENDS ON: TASK-001, DEC-003, DEC-004, DEC-006
-
-## CONTEXTO
-
-A especificação define Client com `Id`, `Type`, `Document`, `Name`, `Email` e `Phone`, e confirma PF/PJ. Formato, normalização e unicidade do documento e campos obrigatórios estão na DEC-006.
-
-## OBJETIVO
-
-Criar a entidade Client e o tipo PF/PJ sem inventar regras de documento.
-
-## O QUE VOCÊ DEVE FAZER
-
-1. Criar entidade Client em Domain.
-2. Criar tipo PF/PJ conforme nomenclatura aprovada.
-3. Adicionar somente os campos confirmados.
-4. Criar invariantes aprovadas em DEC-006.
-5. Criar testes de tipo e construção.
-
-## ONDE TRABALHAR
-
-- `backend/src/EnterpriseManagement.Domain/`
-
-## NÃO FAÇA
-
-- Não validar CPF/CNPJ sem decisão.
-- Não adicionar endereço, razão social ou score.
-- Não mapear EF ou criar endpoint.
-
-## REGRAS TÉCNICAS
-
-- PF e PJ são confirmados.
-- Document, Name, Email e Phone pertencem à entidade.
-- Regras de required/unique são DEC-006.
-
-## CRITÉRIOS DE ACEITE
-
-- [ ] Entidade contém os seis campos da especificação.
-- [ ] PF/PJ está represented.
-- [ ] Nenhum campo ou constraint foi inventado.
-- [ ] Testes unitários passam.
-
-## TESTES OBRIGATÓRIOS
-
-- Client PF válido.
-- Client PJ válido.
-- Tipo inválido.
-- Campos conforme decisão.
-
-## COMO VALIDAR
-
-```text
-dotnet build EnterpriseManagement.slnx
-dotnet test EnterpriseManagement.slnx
-```
-
-## EVIDÊNCIAS
-
-- Entidade e enum.
-- Testes.
-- DEC-006 referenciada.
-
-## DEFINITION OF DONE
-
-- [ ] Client criado.
-- [ ] PF/PJ modelados.
-- [ ] Regras não aprovadas ausentes.
-
-## PRÓXIMA TASK
-
-TASK-008 — Criar entidade Product sem estoque.
-
-# TASK-008 — Criar entidade Product sem estoque
-
-STATUS: READY
-
-EPIC: EPIC-001
-
-FEATURE: FEAT-001.3
-
-SIZE: S
-
-DEPENDS ON: TASK-001, DEC-003, DEC-004, DEC-007
-
-## CONTEXTO
-
-A especificação define Product com `Id`, `Name`, `Description` e `Price`, e confirma que produtos não têm estoque no MVP. Moeda e escala estão na DEC-007. A unicidade do nome não foi definida: perguntar antes de criar essa regra.
-
-## OBJETIVO
-
-Criar a entidade Product sem campos ou comportamento de estoque.
-
-## O QUE VOCÊ DEVE FAZER
-
-1. Criar Product em Domain.
-2. Mapear somente `Id`, `Name`, `Description` e `Price`.
-3. Adicionar invariantes de preço aprovadas em DEC-007.
-4. Criar testes de entidade.
-
-## ONDE TRABALHAR
-
-- `backend/src/EnterpriseManagement.Domain/`
-
-## NÃO FAÇA
-
-- Não criar Quantity, Stock, SKU ou variants.
-- Não definir moeda/rounding sem DEC-007.
-- Não mapear EF.
-
-## REGRAS TÉCNICAS
-
-- Estoque está fora do MVP.
-- Price deve usar o tipo aprovado em DEC-007.
-
-## CRITÉRIOS DE ACEITE
-
-- [ ] Product contém os quatro campos confirmados.
-- [ ] Nenhum campo de estoque existe.
-- [ ] Price segue a decisão aprovada.
-- [ ] Testes passam.
-
-## TESTES OBRIGATÓRIOS
-
-- Produto válido.
-- Price inválido conforme decisão.
-- Descrição/name conforme contrato.
-
-## COMO VALIDAR
-
-```text
-dotnet build EnterpriseManagement.slnx
-dotnet test EnterpriseManagement.slnx
-```
-
-## EVIDÊNCIAS
-
-- Entidade.
-- Testes.
-- DEC-007 aplicada.
-
-## DEFINITION OF DONE
-
-- [ ] Product criado.
-- [ ] Escopo sem estoque respeitado.
-- [ ] Nenhuma decisão implícita.
-
-## PRÓXIMA TASK
-
-TASK-009 — Criar entidades Order e OrderItem.
-
-# TASK-009 — Criar entidades Order e OrderItem
-
-STATUS: READY
-
-EPIC: EPIC-001
-
-FEATURE: FEAT-001.3
-
-SIZE: M
-
-DEPENDS ON: TASK-001, DEC-003, DEC-004, DEC-008, DEC-009
-
-## CONTEXTO
-
-A especificação define Order (`Id`, `ClientId`, `Status`, `TotalAmount`) e OrderItem (`Id`, `OrderId`, `ProductId`, `Quantity`, `UnitPrice`, `TotalPrice`). Os status são Pendente, Concluído e Cancelado. Transições estão na DEC-008, quantidade e preço copiado na DEC-009, e cálculo do total na DEC-007.
-
-## OBJETIVO
-
-Criar as entidades de pedido e seus relacionamentos de domínio sem implementar ainda a API ou cálculo final.
-
-## O QUE VOCÊ DEVE FAZER
-
-1. Criar Order e OrderItem em Domain.
-2. Criar enum com os três status confirmados.
-3. Adicionar navigações Client/Product conforme relacionamentos da especificação.
-4. Implementar apenas invariantes aprovadas.
-5. Criar testes de status e construção.
-
-## ONDE TRABALHAR
-
-- `backend/src/EnterpriseManagement.Domain/`
-
-## NÃO FAÇA
-
-- Não adicionar status adicional.
-- Não implementar transições sem DEC-008.
-- Não definir cálculo de total sem DEC-007/009.
-- Não mapear EF.
-
-## REGRAS TÉCNICAS
-
-- Client possui N Orders.
-- Order possui N OrderItems.
-- OrderItem pertence a um Product.
-- Estoque não participa do pedido.
-
-## CRITÉRIOS DE ACEITE
-
-- [ ] Order e OrderItem possuem os campos confirmados.
-- [ ] Os três status estão presentes.
-- [ ] Relacionamentos de navegação estão coerentes.
-- [ ] Nenhuma regra não aprovada foi criada.
-
-## TESTES OBRIGATÓRIOS
-
-- Construção de Order com itens.
-- Status válido.
-- Quantidade/construtor conforme DEC-009.
-
-## COMO VALIDAR
-
-```text
-dotnet build EnterpriseManagement.slnx
-dotnet test EnterpriseManagement.slnx
-```
-
-## EVIDÊNCIAS
-
-- Entidades e enum.
-- Testes.
-- Referência às decisões de status/total.
-
-## DEFINITION OF DONE
-
-- [ ] Entidades criadas.
-- [ ] Relacionamentos modelados.
-- [ ] Regras pendentes não foram inventadas.
-
-## PRÓXIMA TASK
-
-TASK-010 — Configurar DbContext e relacionamentos.
-
-# TASK-010 — Configurar DbContext e relacionamentos
-
-STATUS: PARTIAL
-
-EPIC: EPIC-001
-
-FEATURE: FEAT-001.3
-
-SIZE: M
-
-DEPENDS ON: TASK-003, TASK-006, TASK-007, TASK-008, TASK-009, DEC-004, DEC-005
-
-## CONTEXTO
-
-O mapeamento de `User` já existe. Faltam as demais entidades, os relacionamentos, os filtros de exclusão lógica e o comportamento de exclusão.
-
-## OBJETIVO
-
-Configurar o modelo relacional PostgreSQL de acordo com os relacionamentos confirmados e as decisões de integridade.
-
-## O QUE VOCÊ DEVE FAZER
-
-1. Adicionar DbSets no DbContext.
-2. Configurar primary keys e nullability.
-3. Configurar Client 1-N Order.
-4. Configurar Order 1-N OrderItem.
-5. Configurar OrderItem N-1 Product.
-6. Configurar query filter de soft delete apenas nas entidades aprovadas.
-7. Configurar delete behavior e índices somente após DEC-004/005.
-8. Criar teste de criação do model.
-
-## ONDE TRABALHAR
-
-- `backend/src/EnterpriseManagement.Infrastructure/Persistence/`
-- `backend/src/EnterpriseManagement.Infrastructure/`
-
-## NÃO FAÇA
-
-- Não criar migration ainda.
-- Não escolher cascade/restrict sem decisão.
-- Não adicionar timestamps a entidades sem decisão.
-- Não criar seed.
-
-## REGRAS TÉCNICAS
-
-- Npgsql/EF Core são a persistência especificada.
-- Query normal não deve retornar registros soft-deleted (DEC-004).
-- FKs devem preservar integridade conforme DEC-005.
-
-## CRITÉRIOS DE ACEITE
-
-- [ ] Model creation não lança erro.
-- [ ] Chaves e FKs correspondem à especificação.
-- [ ] Relacionamentos são navegáveis e testáveis.
-- [ ] Soft delete e delete behavior correspondem às decisões.
-
-## TESTES OBRIGATÓRIOS
-
-- Teste de model creation.
-- Teste de relationships Client/Order/OrderItem/Product.
-- Teste de query filter.
-
-## COMO VALIDAR
-
-```text
-dotnet build EnterpriseManagement.slnx
-dotnet test EnterpriseManagement.slnx
-```
-
-## EVIDÊNCIAS
-
-- Configurações EF.
-- Teste de model.
-- Decisões DEC-004/005.
-
-## DEFINITION OF DONE
-
-- [ ] DbContext completo.
-- [ ] Relationships testados.
-- [ ] Delete behavior aprovado e documentado.
-
-## PRÓXIMA TASK
-
-TASK-011 — Criar migration e seed aprovados.
-
-# TASK-011 — Criar migration e seed aprovados
-
-STATUS: PARTIAL
-
-EPIC: EPIC-001
-
-FEATURE: FEAT-001.3
-
-SIZE: M
-
-DEPENDS ON: TASK-010, DEC-010, DEC-020, DEC-023
-
-## CONTEXTO
-
-Já existem a migration da tabela `users` e um seed de desenvolvimento. Faltam as demais tabelas, e o seed precisa seguir a DEC-010 e a DEC-023.
-
-## OBJETIVO
-
-Gerar a migration inicial e o seed somente após a aprovação do schema e da estratégia de ambiente.
-
-## O QUE VOCÊ DEVE FAZER
-
-1. Configurar conexão de design-time conforme decisão.
-2. Gerar migration inicial.
-3. Verificar tabelas, FKs, constraints e índices gerados.
-4. Criar seed apenas se DEC-010 e DEC-023 forem aprovados.
-5. Testar aplicação em banco vazio de teste.
-6. Documentar apply, rollback e reset seguro.
-
-## ONDE TRABALHAR
-
-- `backend/src/EnterpriseManagement.Infrastructure/Migrations/`
-- `backend/src/EnterpriseManagement.Api/appsettings*.json`
-- Scripts de setup
-- `README.md` ou documentação de ambiente
-
-## NÃO FAÇA
-
-- Não executar migration destrutiva em banco existente.
-- Não apagar banco de desenvolvimento.
-- Não criar senha ADMIN padrão.
-- Não usar seed com segredo em source.
-
-## REGRAS TÉCNICAS
-
-- PostgreSQL é o provider especificado.
-- Refresh token deve ser persistido.
-- Banco de teste deve ser isolado.
-- Seed segue DEC-010 e DEC-023 aprovadas.
-
-## CRITÉRIOS DE ACEITE
-
-- [ ] Migration aplica em banco vazio.
-- [ ] Schema corresponde ao model aprovado.
-- [ ] Seed contém somente dados aprovados.
-- [ ] Procedimento de reset exige autorização.
-
-## TESTES OBRIGATÓRIOS
-
-- Teste de migration em banco vazio.
-- Teste de relationships e constraints.
-- Teste de seed, se existir.
-
-## COMO VALIDAR
-
-```text
-dotnet build EnterpriseManagement.slnx
-dotnet test EnterpriseManagement.slnx
-```
-
-Os comandos de migration estão em `docs/backend-configuration.md`.
-
-## EVIDÊNCIAS
-
-- Migration ID.
-- Log de aplicação.
-- Schema ou testes de integridade.
-- Decisões de seed e ambiente.
-
-## DEFINITION OF DONE
-
-- [ ] Migration criada e testada.
-- [ ] Seed seguro ou explicitamente omitido.
-- [ ] Setup documentado.
-
-## PRÓXIMA TASK
-
-TASK-012 — Completar shell e providers da SPA.
-
-# TASK-012 — Completar shell e providers da SPA
-
-STATUS: READY
-
-EPIC: EPIC-001
-
-FEATURE: FEAT-001.5
-
-SIZE: M
-
-DEPENDS ON: TASK-001, DEC-018, DEC-022
-
-## CONTEXTO
-
-O projeto Vite já inicializa `App.tsx`, mas `AppRoutes` não é funcional e os providers de router, query, tema e error boundary não estão conectados. A tarefa deve completar o shell existente, não recriar o projeto.
-
-## OBJETIVO
-
-Fazer a SPA iniciar com roteamento, layout, tema, providers e estados globais prontos para as páginas do MVP.
-
-## O QUE VOCÊ DEVE FAZER
-
-1. Configurar o router conforme DEC-018.
-2. Conectar TanStack Query.
-3. Configurar tema Material UI conforme padrão existente.
-4. Criar layout público e autenticado.
-5. Criar error boundary e fallback de rota.
-6. Criar pastas conforme a especificação.
-7. Manter lint e build passando.
-
-## ONDE TRABALHAR
-
-- `frontend/src/main.tsx`
-- `frontend/src/App.tsx`
-- `frontend/src/routes/`
-- `frontend/src/layouts/`
-- `frontend/src/theme/`
-- `frontend/src/app/`
-
-## NÃO FAÇA
-
-- Não implementar páginas de Login, Users, Clients, Products, Orders ou Dashboard.
-- Não implementar API client.
-- Não escolher paths sem DEC-018.
-- Não introduzir biblioteca nova sem necessidade.
-
-## REGRAS TÉCNICAS
-
-- React Router, Axios, TanStack Query, React Hook Form, Zod e Material UI já estão declarados.
-- Estrutura de pastas deve seguir a especificação.
-- A UI não é a fronteira de autorização.
-
-## CRITÉRIOS DE ACEITE
-
-- [ ] App inicia sem erro.
-- [ ] Router e QueryClient estão registrados uma vez.
-- [ ] Layout público e autenticado são distinguíveis.
-- [ ] Fallback e error boundary existem.
-- [ ] `npm run lint` e `npm run build` passam.
-
-## TESTES OBRIGATÓRIOS
-
-- Smoke de renderização do App.
-- Teste de rota fallback.
-- Teste de provider, quando infraestrutura de testes existir.
-
-## COMO VALIDAR
-
-```text
-npm run lint
-npm run build
-```
-
-## EVIDÊNCIAS
-
-- Rotas renderizadas.
-- Saída de lint/build.
-- Estrutura de pastas.
-
-## DEFINITION OF DONE
-
-- [ ] Shell navegável.
-- [ ] Providers conectados.
-- [ ] Nenhuma feature implementada fora do escopo.
-
-## PRÓXIMA TASK
-
-TASK-013 — Criar API client e tratamento de erros.
-
-# TASK-013 — Criar API client e tratamento de erros
-
-STATUS: BLOCKED
-
-EPIC: EPIC-001
-
-FEATURE: FEAT-001.5
-
-SIZE: S
-
-DEPENDS ON: TASK-004, DEC-001, DEC-013
-
-## CONTEXTO
-
-`frontend/src/services/http.ts` está vazio. A API client precisa centralizar URL, erros e estados de loading, mas o armazenamento de token depende de DEC-013.
-
-## OBJETIVO
-
-Criar uma camada HTTP reutilizável sem incluir armazenamento de token não aprovado.
-
-## O QUE VOCÊ DEVE FAZER
-
-1. Criar instância Axios ou client equivalente já declarado.
-2. Configurar base URL por ambiente.
-3. Normalizar erros conforme TASK-004.
-4. Diferenciar 401, 403, 404, 409 e 5xx.
-5. Implementar cancelamento/loading conforme padrão aprovado.
-6. Criar testes com respostas simuladas.
-
-## ONDE TRABALHAR
-
-- `frontend/src/services/http.ts`
-- `frontend/src/types/`
-- `frontend/src/utils/`
-- Testes em `frontend/src/`
-
-## NÃO FAÇA
-
-- Não guardar refresh token em localStorage sem DEC-013.
-- Não implementar login/logout.
-- Não inventar error format.
-- Não fazer chamadas de negócio nesta task.
-
-## REGRAS TÉCNICAS
-
-- Nenhum token ou secret deve aparecer no bundle sem decisão.
-- Erros devem seguir DEC-001.
-- A URL da API vem de ambiente.
-
-## CRITÉRIOS DE ACEITE
-
-- [ ] Base URL configurável.
-- [ ] Erros normalizados.
-- [ ] Status HTTP não são tratados como sucesso indevidamente.
-- [ ] Testes de sucesso/erro existem.
-
-## TESTES OBRIGATÓRIOS
-
-- Request com sucesso.
-- 400/401/403/404/409/500.
-- Cancelamento ou loading, se implementado.
-
-## COMO VALIDAR
-
-```text
-npm run lint
-npm run build
-```
-
-O script `npm test` estará disponível somente após TASK-015.
-
-## EVIDÊNCIAS
-
-- Testes do client.
-- Configuração de URL.
-- Exemplo sanitizado de erro.
-
-## DEFINITION OF DONE
-
-- [ ] Client HTTP criado.
-- [ ] Erros centralizados.
-- [ ] Token não armazenado indevidamente.
-
-## PRÓXIMA TASK
-
-TASK-014 — Criar infraestrutura de testes backend.
-
-# TASK-014 — Criar infraestrutura de testes backend
-
-STATUS: PARTIAL
-
-EPIC: EPIC-001
-
-FEATURE: FEAT-001.6
-
-SIZE: M
-
-DEPENDS ON: TASK-001, DEC-020, DEC-021, DEC-022
-
-## CONTEXTO
-
-A especificação exige xUnit, testes unitários e integração. O projeto `EnterpriseManagement.Tests` já existe, com xUnit, Moq e FluentAssertions, mas sem testes. Falta o banco de teste isolado.
-
-## OBJETIVO
-
-Criar a infraestrutura mínima para que future tasks de backend tenham testes executáveis e isolados.
-
-## O QUE VOCÊ DEVE FAZER
-
-1. Criar o primeiro teste unitário no projeto existente.
-2. Preparar os testes de integração conforme DEC-020.
-3. Adicionar referência aos projetos necessários.
-4. Criar fixtures e factory de banco sem segredo.
-5. Configurar limpeza/cleanup seguro do banco de teste.
-6. Integrar os projetos à solução.
-7. Documentar o comando de teste.
-
-## ONDE TRABALHAR
-
-- `backend/src/EnterpriseManagement.Tests/`
-- `backend/EnterpriseManagement.slnx`
-- Scripts de teste, se necessário
-
-## NÃO FAÇA
-
-- Não usar banco de produção.
-- Não apagar banco de desenvolvimento.
-- Usar Testcontainers, conforme DEC-020.
-- Não escrever todos os testes de negócio nesta task.
-
-## REGRAS TÉCNICAS
-
-- xUnit é a ferramenta especificada.
-- Banco de teste deve ser isolado.
-- Testes devem ser reproduzíveis e não destrutivos.
-
-## CRITÉRIOS DE ACEITE
-
-- [ ] `dotnet test` encontra os projetos criados.
-- [ ] Banco de teste é isolado.
-- [ ] Fixtures podem ser reutilizadas.
-- [ ] Comando e pré-requisitos documentados.
-
-## TESTES OBRIGATÓRIOS
-
-- Teste smoke de teste unitário.
-- Teste smoke de fixture de integração.
-- Teste de isolamento do banco.
-
-## COMO VALIDAR
-
-```text
-dotnet test EnterpriseManagement.slnx
-```
-
-## EVIDÊNCIAS
-
-- `.csproj` de teste.
-- Saída do comando.
-- Configuração do banco de teste.
-
-## DEFINITION OF DONE
-
-- [ ] Infraestrutura de testes criada.
-- [ ] `dotnet test` executável.
-- [ ] Nenhum banco real destruído.
-
-## PRÓXIMA TASK
-
-TASK-015 — Criar infraestrutura Vitest/RTL e Playwright.
-
-# TASK-015 — Criar infraestrutura Vitest/RTL e Playwright
-
-STATUS: READY
-
-EPIC: EPIC-001
-
-FEATURE: FEAT-001.6
-
-SIZE: M
-
-DEPENDS ON: TASK-001, DEC-020, DEC-021, DEC-022
-
-## CONTEXTO
-
-A especificação exige Vitest, React Testing Library e Playwright. O `package.json` possui apenas `dev`, `build`, `lint` e `preview`.
-
-## OBJETIVO
-
-Adicionar configuração e scripts de teste frontend/E2E sem escrever os fluxos de negócio.
-
-## O QUE VOCÊ DEVE FAZER
-
-1. Adicionar Vitest e React Testing Library.
-2. Criar setup de DOM, mocks e cleanup.
-3. Adicionar script de teste frontend.
-4. Adicionar Playwright e configuração base.
-5. Definir webServer e banco de teste conforme DEC-020.
-6. Criar smoke tests de configuração.
-7. Documentar `npm test` e `npx playwright test`.
-
-## ONDE TRABALHAR
-
-- `frontend/package.json`
-- `frontend/package-lock.json`
-- `frontend/vitest.config.*`
-- `frontend/playwright.config.*`
-- `frontend/src/` setup de testes
-
-## NÃO FAÇA
-
-- Não implementar todos os fluxos E2E.
-- Não inventar comandos antes de adicionar os scripts.
-- Não usar dados de produção.
-- Não escolher plataforma de CI.
-
-## REGRAS TÉCNICAS
-
-- Vitest e React Testing Library são tecnologias especificadas.
-- Playwright deve cobrir os seis fluxos quando os testes forem escritos.
-- Testes devem ser isolados e determinísticos.
-
-## CRITÉRIOS DE ACEITE
-
-- [ ] `npm test` executa a suíte configurada.
-- [ ] `npx playwright test` está configurado.
-- [ ] Setup de DOM e mocks funciona.
-- [ ] Ambiente de teste é reproduzível.
-- [ ] Lint e build continuam passando.
-
-## TESTES OBRIGATÓRIOS
-
-- Smoke de renderização.
-- Smoke de Playwright sem cenário de negócio.
-- Teste de cleanup de mocks.
-
-## COMO VALIDAR
-
-```text
-npm test
-npm run lint
-npm run build
-npx playwright test
-```
-
-## EVIDÊNCIAS
-
-- Configuração de Vitest/RTL/Playwright.
-- Saídas dos comandos.
-- Configuração do ambiente.
-
-## DEFINITION OF DONE
-
-- [ ] Infraestrutura frontend/E2E pronta.
-- [ ] Scripts documentados.
-- [ ] Nenhum fluxo de negócio implementado.
-
-## PRÓXIMA TASK
-
-TASK-016 — Implementar BCrypt password hasher.
-
-# TASK-016 — Implementar BCrypt password hasher
-
-STATUS: PARTIAL
-
-EPIC: EPIC-002
-
-FEATURE: FEAT-002.1
-
-SIZE: S
-
-DEPENDS ON: TASK-002, DEC-010
-
-## CONTEXTO
-
-A especificação exige BCrypt para senhas. O `PasswordHasher` com BCrypt já existe. Faltam os testes e a conferência do custo do hash.
-
-## OBJETIVO
-
-Criar uma abstração de password hasher e uma implementação BCrypt integrada aos casos de uso, sem plaintext.
-
-## O QUE VOCÊ DEVE FAZER
-
-1. Definir interface de hash e verify na camada apropriada.
-2. Implementar BCrypt em Infrastructure.
-3. Integrar hash no create/update de User.
-4. Aplicar custo aprovado em DEC-010.
-5. Criar testes de hash, verify e senha incorreta.
-6. Garantir que hash não seja logado ou retornado.
-
-## ONDE TRABALHAR
-
-- `backend/src/EnterpriseManagement.Application/`
-- `backend/src/EnterpriseManagement.Infrastructure/`
-- `backend/src/EnterpriseManagement.Tests/`
-
-## NÃO FAÇA
-
-- Não criar endpoint de login nesta task.
-- Não definir política de senha sem DEC-010.
-- Não usar hash customizado sem decisão.
-- Não registrar senha em logs.
-
-## REGRAS TÉCNICAS
-
-- BCrypt é requisito da especificação.
-- PasswordHash é o único valor de senha persistido.
-- O hasher deve ser testável sem banco.
-
-## CRITÉRIOS DE ACEITE
-
-- [ ] Hash gerado não é igual à senha plaintext.
-- [ ] Verify aceita somente o hash correspondente.
-- [ ] Parâmetros de custo seguem DEC-010.
-- [ ] Senha e hash não aparecem em logs ou responses.
-
-## TESTES OBRIGATÓRIOS
-
-- Hash e verify positivo.
-- Verify negativo.
-- Hash não reversível para plaintext.
-- Entrada vazia/inválida conforme validação.
-
-## COMO VALIDAR
-
-```text
-dotnet build EnterpriseManagement.slnx
-dotnet test EnterpriseManagement.slnx
-```
-
-## EVIDÊNCIAS
-
-- Interface e implementação.
-- Testes unitários.
-- Configuração de custo.
-
-## DEFINITION OF DONE
-
-- [ ] BCrypt integrado.
-- [ ] Testes passam.
-- [ ] Nenhum secret exposto.
-
-## PRÓXIMA TASK
-
-TASK-017 — Configurar serviço JWT e claims.
-
-# TASK-017 — Configurar serviço JWT e claims
-
-STATUS: PARTIAL
-
-EPIC: EPIC-002
-
-FEATURE: FEAT-002.2
-
-SIZE: M
-
-DEPENDS ON: TASK-002, DEC-011
-
-## CONTEXTO
-
-A especificação exige JWT assinado, expiração de 15 minutos e claims `sub`, `email` e `role`. Algoritmo, issuer, audience e chave estão definidos na DEC-011. O `JwtTokenService` já existe. Falta ler a validade da configuração e criar os testes.
-
-## OBJETIVO
-
-Criar configuração e serviço de emissão/validação de JWT sem expor a chave.
-
-## O QUE VOCÊ DEVE FAZER
-
-1. Criar options de JWT conforme DEC-011.
-2. Implementar emissão com os três claims confirmados.
-3. Implementar validação de assinatura, claims e expiração.
-4. Configurar clock/expiration para 15 minutos.
-5. Ler signing key de configuração externa.
-6. Criar testes de token válido, expirado e inválido.
-
-## ONDE TRABALHAR
-
-- `backend/src/EnterpriseManagement.Infrastructure/Security/`
-- `backend/src/EnterpriseManagement.Application/`
-- `backend/src/EnterpriseManagement.Api/`
-- `backend/src/EnterpriseManagement.Tests/`
-
-## NÃO FAÇA
-
-- Não usar chave fixa em source.
-- Não definir algoritmo/issuer/audience sem decisão.
-- Não implementar refresh token nesta task.
-- Não adicionar claims além dos confirmados sem decisão.
-
-## REGRAS TÉCNICAS
-
-- Access token expira em 15 minutos.
-- Claims obrigatórios: `sub`, `email`, `role`.
-- JWT deve ser assinado.
-
-## CRITÉRIOS DE ACEITE
-
-- [ ] Token válido é aceito.
-- [ ] Token expirado é rejeitado.
-- [ ] Token com assinatura incorreta é rejeitado.
-- [ ] Claims aparecem no payload.
-- [ ] Chave não está no repositório.
-
-## TESTES OBRIGATÓRIOS
-
-- Emissão com claims corretos.
-- Validação de expiração.
-- Validação de assinatura.
-- Claims ausentes ou incorretos.
-
-## COMO VALIDAR
-
-```text
-dotnet build EnterpriseManagement.slnx
-dotnet test EnterpriseManagement.slnx
-```
-
-## EVIDÊNCIAS
-
-- Configuração.
-- Testes de token.
-- Exemplo de payload sanitizado.
-
-## DEFINITION OF DONE
-
-- [ ] Serviço JWT testado.
-- [ ] Configuração segura.
-- [ ] Requisitos de claims/expiração atendidos.
-
-## PRÓXIMA TASK
-
-TASK-018 — Implementar login no backend.
-
-# TASK-018 — Implementar login no backend
-
-STATUS: PARTIAL
-
-EPIC: EPIC-002
-
-FEATURE: FEAT-002.1
-
-SIZE: M
-
-DEPENDS ON: TASK-004, TASK-010, TASK-016, TASK-017, DEC-003, DEC-010, DEC-011
-
-## CONTEXTO
-
-A rota `POST /api/auth/login` já consulta User, verifica a senha e emite o access token. Faltam o refresh token, o bloqueio de usuário excluído, o email em minúsculas, o erro padronizado e os testes.
-
-## OBJETIVO
-
-Entregar o caso de uso e endpoint de login válidos e proteger contra usuário inexistente, senha inválida e usuário deletado.
-
-## O QUE VOCÊ DEVE FAZER
-
-1. Criar request/response conforme DEC-003.
-2. Validar credenciais.
-3. Consultar User pelo identificador de login aprovado.
-4. Excluir usuário soft-deleted da autenticação.
-5. Verificar senha com BCrypt.
-6. Emitir access e refresh tokens conforme contratos.
-7. Retornar somente dados seguros.
-8. Criar testes de integração.
-
-## ONDE TRABALHAR
-
-- `backend/src/EnterpriseManagement.Application/Auth/`
-- `backend/src/EnterpriseManagement.Api/Auth/`
-- DTOs, validators e testes de integração
-
-## NÃO FAÇA
-
-- Não implementar refresh, logout ou RBAC nesta task.
-- Não retornar PasswordHash.
-- Não criar resposta nova sem DEC-001/003.
-- Não registrar senha/token em log.
-
-## REGRAS TÉCNICAS
-
-- Login é público.
-- BCrypt é obrigatório.
-- Access token expira em 15 minutos.
-- Refresh token tem sete dias.
-
-## CRITÉRIOS DE ACEITE
-
-- [ ] Credenciais válidas emitem sessão.
-- [ ] Credenciais inválidas não emitem tokens.
-- [ ] Usuário deletado não autentica.
-- [ ] Resposta segue o contrato aprovado.
-- [ ] Erros não revelam dados sensíveis.
-
-## TESTES OBRIGATÓRIOS
-
-- Happy path.
-- Email inexistente.
-- Senha incorreta.
-- Usuário soft-deleted.
-- Payload inválido.
-
-## COMO VALIDAR
-
-```text
-dotnet build EnterpriseManagement.slnx
-dotnet test EnterpriseManagement.slnx
-```
-
-## EVIDÊNCIAS
-
-- Testes de integração.
-- Response sanitizada.
-- Log de auditoria sem credenciais.
-
-## DEFINITION OF DONE
-
-- [ ] Login funciona.
-- [ ] Erros documentados.
-- [ ] Nenhum segredo exposto.
-
-## PRÓXIMA TASK
-
-TASK-019 — Implementar persistência e ciclo do refresh token.
-
-# TASK-019 — Implementar persistência e ciclo do refresh token
-
-STATUS: BLOCKED
-
-EPIC: EPIC-002
-
-FEATURE: FEAT-002.3
-
-SIZE: M
-
-DEPENDS ON: TASK-006, TASK-010, DEC-012
-
-## CONTEXTO
-
-User possui `RefreshToken` e `RefreshTokenExpiresAt`; a especificação exige sete dias, persistência e revogação. Rotação, revogação e efeito do logout estão na DEC-012.
-
-## OBJETIVO
-
-Implementar o ciclo de vida do refresh token no banco, com estratégia aprovada e sem permitir renovação de token revogado.
-
-## O QUE VOCÊ DEVE FAZER
-
-1. Criar service de emissão e persistência do refresh token.
-2. Aplicar expiração de sete dias.
-3. Implementar rotação/reuso conforme DEC-012.
-4. Implementar revogação.
-5. Definir concorrência e repeatable behavior.
-6. Criar testes de persistência, expiração, revogação e reuso.
-
-## ONDE TRABALHAR
-
-- `backend/src/EnterpriseManagement.Domain/`
-- `backend/src/EnterpriseManagement.Application/Auth/`
-- `backend/src/EnterpriseManagement.Infrastructure/Persistence/`
-- Testes de integração
-
-## NÃO FAÇA
-
-- Não criar endpoint nesta task.
-- Não adicionar tabela de refresh token: a DEC-012 usa os campos de `User`.
-- Não aceitar token expirado ou revogado.
-- Não implementar storage frontend.
-
-## REGRAS TÉCNICAS
-
-- Persistência no PostgreSQL é obrigatória.
-- Validade é sete dias.
-- Revogabilidade é obrigatória.
-- Estratégia de rotação/reuso é DEC-012.
-
-## CRITÉRIOS DE ACEITE
-
-- [ ] Token válido é persistido.
-- [ ] Token expirado é rejeitado.
-- [ ] Token revogado é rejeitado.
-- [ ] Reuso/rotação segue DEC-012.
-- [ ] Alterações são transacionais.
-
-## TESTES OBRIGATÓRIOS
-
-- Emitir e persistir.
-- Expirar.
-- Revogar.
-- Reutilizar token.
-- Executar duas renovações concorrentes.
-
-## COMO VALIDAR
-
-```text
-dotnet build EnterpriseManagement.slnx
-dotnet test EnterpriseManagement.slnx
-```
-
-## EVIDÊNCIAS
-
-- Testes de persistência.
-- Query do token sem logs de valor completo.
-- ADR DEC-012 aplicada.
-
-## DEFINITION OF DONE
-
-- [ ] Refresh token persistido.
-- [ ] Revogação testada.
-- [ ] Expiração de sete dias atendida.
-
-## PRÓXIMA TASK
-
-TASK-020 — Implementar endpoint de refresh.
-
-# TASK-020 — Implementar endpoint de refresh
-
-STATUS: BLOCKED
-
-EPIC: EPIC-002
-
-FEATURE: FEAT-002.3
-
-SIZE: S
-
-DEPENDS ON: TASK-004, TASK-019
-
-## CONTEXTO
-
-A rota `POST /api/auth/refresh` está definida. Os tokens vão em cookies `HttpOnly` e não aparecem no JSON (DEC-013). O endpoint deve delegar o lifecycle ao serviço de TASK-019.
-
-## OBJETIVO
-
-Expor a renovação de access token com contrato documentado e sem aceitar token inválido.
-
-## O QUE VOCÊ DEVE FAZER
-
-1. Ler o refresh token do cookie e definir a resposta sem tokens.
-2. Validar o refresh token.
-3. Chamar o service de lifecycle.
-4. Renovar os cookies conforme DEC-012 e DEC-013.
-5. Mapear token inválido/expirado/revogado para status aprovado.
-6. Adicionar endpoint ao OpenAPI.
-7. Criar testes de integração.
-
-## ONDE TRABALHAR
-
-- `backend/src/EnterpriseManagement.Api/Auth/`
-- DTOs, OpenAPI e testes
-
-## NÃO FAÇA
-
-- Não implementar a lógica de rotação no controller/endpoint.
-- Não aceitar token revogado.
-- Não criar logout.
-- Não retornar dados de User além do contrato.
-
-## REGRAS TÉCNICAS
-
-- Refresh token é persistido e revogável.
-- Token inválido deve falhar.
-- Erro segue TASK-004.
-
-## CRITÉRIOS DE ACEITE
-
-- [ ] Token válido renova a sessão.
-- [ ] Token expirado/revogado é rejeitado.
-- [ ] Resposta segue contrato.
-- [ ] Endpoint está documentado.
-
-## TESTES OBRIGATÓRIOS
-
-- Happy path.
-- Token expirado.
-- Token revogado.
-- Payload ausente/malformado.
-
-## COMO VALIDAR
-
-```text
-dotnet build EnterpriseManagement.slnx
-dotnet test EnterpriseManagement.slnx
-```
-
-## EVIDÊNCIAS
-
-- Testes de endpoint.
-- Response sanitizada.
-- OpenAPI atualizado.
-
-## DEFINITION OF DONE
-
-- [ ] Endpoint implementado.
-- [ ] Erros testados.
-- [ ] Contrato publicado.
-
-## PRÓXIMA TASK
-
-TASK-021 — Implementar logout e revogação.
-
-# TASK-021 — Implementar logout e revogação
-
-STATUS: BLOCKED
-
-EPIC: EPIC-002
-
-FEATURE: FEAT-002.3
-
-SIZE: S
-
-DEPENDS ON: TASK-019, TASK-022, DEC-012
-
-## CONTEXTO
-
-A rota `POST /api/auth/logout` está definida. O logout revoga a sessão atual (DEC-012) e usa cookies com proteção CSRF (DEC-013). A resposta para um logout repetido não foi definida: perguntar antes de implementar.
-
-## OBJETIVO
-
-Encerrar a sessão e impedir que o refresh token utilize possa renovar a sessão.
-
-## O QUE VOCÊ DEVE FAZER
-
-1. Definir request/authentication conforme DEC-012.
-2. Chamar o service de revogação.
-3. Definir resposta de sucesso e comportamento idempotente.
-4. Adicionar OpenAPI.
-5. Criar teste de logout seguido de refresh.
-6. Garantir que o token não seja registrado em log.
-
-## ONDE TRABALHAR
-
-- `backend/src/EnterpriseManagement.Api/Auth/`
-- `Application/Auth/`
-- Testes de integração
-
-## NÃO FAÇA
-
-- Não revogar sessões não aprovadas.
-- Não criar endpoint de login.
-- Não alterar o lifecycle de refresh sem decisão.
-
-## REGRAS TÉCNICAS
-
-- Logout deve revogar o token da sessão.
-- Revogação é requisito da especificação.
-- Respostas não expõem tokens.
-
-## CRITÉRIOS DE ACEITE
-
-- [ ] Logout válido revoga a sessão.
-- [ ] Refresh posterior é rejeitado.
-- [ ] Repetição tem comportamento documentado.
-- [ ] Token não aparece em logs.
-
-## TESTES OBRIGATÓRIOS
-
-- Logout e refresh posterior.
-- Token inválido.
+- Logout seguido de refresh.
 - Logout repetido.
+- Logout sem sessão.
 
-## COMO VALIDAR
+**Fora desta tarefa:** Encerrar sessões em outros aparelhos.
 
-```text
-dotnet build EnterpriseManagement.slnx
-dotnet test EnterpriseManagement.slnx
-```
+## EMS-15 — Controlar o acesso por perfil
 
-## EVIDÊNCIAS
+**Tipo:** História · **Tamanho:** M · **Depende de:** EMS-13 · **Decisões:** DEC-010, DEC-011
 
-- Testes de logout.
-- Response sanitizada.
-- Contrato de API.
+O OPERATOR trabalha com clientes, produtos, pedidos e dashboard. Só o ADMIN gerencia usuários.
 
-## DEFINITION OF DONE
+**Critérios de aceite**
 
-- [ ] Logout implementado.
-- [ ] Revogação comprovada.
-- [ ] Erros documentados.
+- [ ] Existem regras de acesso para cada perfil, prontas para uso nos módulos.
+- [ ] Sem sessão válida, a resposta é 401. Com perfil insuficiente, é 403.
+- [ ] Um endpoint novo exige login por padrão, a menos que seja marcado como público.
 
-## PRÓXIMA TASK
+**Testes**
 
-TASK-022 — Configurar middleware JWT e policies RBAC.
+- Matriz com ADMIN, OPERATOR, sem sessão, sessão expirada e perfil inválido.
 
-# TASK-022 — Configurar middleware JWT e policies RBAC
+**Fora desta tarefa:** Esconder menus na tela.
 
-STATUS: BLOCKED
+## EMS-16 — Aplicar CORS, HTTPS e headers de segurança
 
-EPIC: EPIC-002
+**Tipo:** Técnica · **Tamanho:** M · **Depende de:** EMS-11 · **Decisões:** DEC-014, DEC-016
 
-FEATURE: FEAT-002.4
+As configurações já são lidas na `Program`, mas ainda não têm efeito.
 
-SIZE: M
+**Critérios de aceite**
 
-DEPENDS ON: TASK-017, DEC-010, DEC-011
+- [ ] Só as origens aprovadas acessam a API com credenciais.
+- [ ] A origem de produção vem de `FRONTEND_ORIGIN`.
+- [ ] As respostas trazem todos os headers da DEC-016.
+- [ ] HTTPS vale fora de Development, e HSTS só em produção.
 
-## CONTEXTO
+**Testes**
 
-A matriz da especificação permite todas as áreas a ADMIN e somente Clients, Products, Orders e Dashboard a OPERATOR. A autenticação e a autorização já estão registradas no `Program.cs`. Faltam as policies por role e o uso delas nos endpoints.
+- Origem permitida e origem recusada.
+- Presença e valor de cada header.
+- Comportamento por ambiente.
 
-## OBJETIVO
+**Fora desta tarefa:** Escolher hospedagem.
 
-Proteger a API no backend com autenticação e autorização baseadas na matriz de roles.
+## EMS-17 — Limitar tentativas de acesso
 
-## O QUE VOCÊ DEVE FAZER
+**Tipo:** Técnica · **Tamanho:** P · **Depende de:** EMS-13 · **Decisões:** DEC-015
 
-1. Registrar autenticação JWT no host.
-2. Registrar authorization e policies ADMIN/OPERATOR.
-3. Ler `role` do claim aprovado.
-4. Aplicar policies aos endpoints dos módulos.
-5. Definir 401 para token ausente/inválido e 403 para role insuficiente.
-6. Criar matriz de testes por endpoint.
+Sem limite, um robô pode testar milhares de senhas por minuto.
 
-## ONDE TRABALHAR
+**Critérios de aceite**
 
-- `backend/src/EnterpriseManagement.Api/Program.cs`
-- `backend/src/EnterpriseManagement.Api/Authorization/`
-- Endpoints futuros
-- Testes de integração
+- [ ] Login e refresh aceitam 10 requisições por minuto por IP.
+- [ ] As rotas autenticadas aceitam 120 por minuto por usuário.
+- [ ] Acima do limite, a resposta é 429 com `Retry-After`.
+- [ ] Os limites vêm da configuração.
 
-## NÃO FAÇA
+**Testes**
 
-- Não usar botão do frontend como autorização.
-- Não criar roles além de ADMIN e OPERATOR.
-- Não remover policy para simplificar a UI.
-- Não tratar token expirado como autenticado.
+- Dentro do limite, acima dele e depois da janela.
 
-## REGRAS TÉCNICAS
+**Fora desta tarefa:** Bloqueio permanente de IP.
 
-- ADMIN: Users, Clients, Products, Orders, Dashboard.
-- OPERATOR: Clients, Products, Orders, Dashboard.
-- Autorização deve ocorrer no backend.
-- 401/403 devem ser testados.
+## EMS-18 — Registrar o que acontece em cada requisição
 
-## CRITÉRIOS DE ACEITE
+**Tipo:** Técnica · **Tamanho:** P · **Depende de:** EMS-8, EMS-10 · **Decisões:** DEC-024
 
-- [ ] Token válido identifica role.
-- [ ] ADMIN acessa todas as áreas.
-- [ ] OPERATOR recebe 403 em Users.
-- [ ] Token ausente/inválido recebe 401.
-- [ ] Handler não executa antes da autorização.
+Quando algo falha, o time precisa investigar sem pedir ao usuário para repetir.
 
-## TESTES OBRIGATÓRIOS
+**Critérios de aceite**
 
-- Matriz completa role × endpoint.
-- Token expirado.
-- Token com role inválida.
-- Usuário sem token.
+- [ ] Cada requisição registra rota, status, tempo, correlation ID e usuário, quando houver.
+- [ ] Senhas, tokens, chaves, conexão e documentos completos nunca aparecem nos logs.
 
-## COMO VALIDAR
+**Testes**
 
-```text
-dotnet build EnterpriseManagement.slnx
-dotnet test EnterpriseManagement.slnx
-```
+- Um teste confere que dados sensíveis não vão para o log.
 
-## EVIDÊNCIAS
+**Fora desta tarefa:** Ferramenta externa de monitoramento.
 
-- Matriz de policies.
-- Testes 401/403.
-- Logs sem token completo.
+# Sprint 4 — Tela de login
 
-## DEFINITION OF DONE
+## EMS-19 — Preparar os testes do frontend
 
-- [ ] RBAC aplicado no backend.
-- [ ] Matriz testada.
-- [ ] UI não é security boundary.
+**Tipo:** Técnica · **Tamanho:** P · **Depende de:** nenhuma · **Decisões:** DEC-021, DEC-022
 
-## PRÓXIMA TASK
+As telas vão nascer com testes, então a base vem antes delas.
 
-TASK-023 — Criar contexto de autenticação frontend.
+**Critérios de aceite**
 
-# TASK-023 — Criar contexto de autenticação frontend
+- [ ] Vitest e React Testing Library estão configurados.
+- [ ] `npm test` executa um teste de renderização.
+- [ ] O pull request também roda lint, testes e build do frontend.
+- [ ] A versão do Node está fixada.
 
-STATUS: BLOCKED
+**Testes**
 
-EPIC: EPIC-002
+- Renderização do `App`.
 
-FEATURE: FEAT-002.5
+**Fora desta tarefa:** Playwright.
 
-SIZE: M
+## EMS-20 — Montar a estrutura das telas
 
-DEPENDS ON: TASK-013, TASK-018, TASK-020, TASK-021, DEC-013
+**Tipo:** História · **Tamanho:** M · **Depende de:** EMS-19 · **Decisões:** DEC-018
 
-## CONTEXTO
+O frontend hoje mostra só um título. Precisamos das rotas, do tema e dos layouts para receber as páginas.
 
-A SPA não possui contexto, hook ou estado de sessão. O armazenamento de access/refresh token é DEC-013.
+**Critérios de aceite**
 
-## OBJETIVO
+- [ ] As rotas da DEC-018 existem, com páginas provisórias.
+- [ ] Há um layout público e um para a área logada.
+- [ ] Rota desconhecida mostra página não encontrada.
+- [ ] Um erro inesperado mostra uma mensagem, e não uma tela branca.
 
-Centralizar estado de autenticação, login, refresh, logout e tratamento de expiração no frontend.
+**Testes**
 
-## O QUE VOCÊ DEVE FAZER
+- Rota conhecida, rota desconhecida e erro de renderização.
 
-1. Criar AuthContext e hook de acesso.
-2. Integrar services de login, refresh e logout.
-3. Armazenar tokens conforme DEC-013.
-4. Adicionar interceptor de 401.
-5. Evitar refresh loop e requests duplicados.
-6. Limpar sessão em falha de refresh.
-7. Criar testes de context e service.
+**Fora desta tarefa:** Conteúdo dos módulos.
 
-## ONDE TRABALHAR
+## EMS-21 — Conectar o frontend à API
 
-- `frontend/src/contexts/`
-- `frontend/src/hooks/`
-- `frontend/src/services/`
-- `frontend/src/types/`
+**Tipo:** História · **Tamanho:** P · **Depende de:** EMS-8, EMS-13, EMS-19 · **Decisões:** DEC-001, DEC-013
 
-## NÃO FAÇA
+Todas as telas vão chamar a API do mesmo jeito e tratar os erros do mesmo jeito.
 
-- Não escolher localStorage/cookie sem DEC-013.
-- Não implementar páginas de login nesta task.
-- Não duplicar lógica de autorização do backend.
-- Não registrar tokens no console.
+**Critérios de aceite**
 
-## REGRAS TÉCNICAS
+- [ ] O endereço da API vem do ambiente.
+- [ ] As chamadas enviam os cookies e a proteção CSRF.
+- [ ] Os erros da API viram um formato único para as telas.
 
-- Access token expira em 15 minutos.
-- Refresh dura sete dias.
-- Storage e rotação são decisões explícitas.
+**Testes**
 
-## CRITÉRIOS DE ACEITE
+- Sucesso, 400, 401, 403, 404, 409, 429, 500 e falha de rede, com a API simulada.
 
-- [ ] Estado authenticated/unauthenticated é observável.
-- [ ] Login e logout alteram o estado.
-- [ ] 401 tenta refresh apenas uma vez conforme decisão.
-- [ ] Falha de refresh limpa a sessão.
-- [ ] Tokens não aparecem em logs.
+**Fora desta tarefa:** Telas.
 
-## TESTES OBRIGATÓRIOS
+## EMS-22 — Manter o usuário conectado no navegador
 
-- Login com sucesso.
-- Login com erro.
-- Refresh bem-sucedido.
-- Refresh falho.
-- Logout e redirect.
+**Tipo:** História · **Tamanho:** M · **Depende de:** EMS-14, EMS-20, EMS-21 · **Decisões:** DEC-012, DEC-013
 
-## COMO VALIDAR
+Ao atualizar a página ou passar dos 15 minutos, o usuário não deve perder o trabalho.
 
-```text
-npm run lint
-npm run build
-```
+**Critérios de aceite**
 
-O comando `npm test` estará disponível após TASK-015.
+- [ ] A aplicação sabe se há sessão e qual é o perfil.
+- [ ] Um 401 tenta renovar uma vez só, mesmo com várias chamadas ao mesmo tempo.
+- [ ] Se a renovação falhar, a sessão é limpa e o usuário volta ao login.
+- [ ] Nenhum token é lido ou guardado pelo JavaScript.
 
-## EVIDÊNCIAS
+**Testes**
 
-- Testes do contexto.
-- Configuração de storage.
-- Evidência de logout/refresh.
+- Login, logout, renovação com sucesso, renovação com falha e chamadas simultâneas.
 
-## DEFINITION OF DONE
+**Fora desta tarefa:** Layout da tela de login.
 
-- [ ] Auth state testado.
-- [ ] Storage documentado.
-- [ ] Redirects implementados.
+## EMS-23 — Entrar no sistema pela tela de login
 
-## PRÓXIMA TASK
+**Tipo:** História · **Tamanho:** M · **Depende de:** EMS-15, EMS-16, EMS-17, EMS-22 · **Decisões:** DEC-003, DEC-018
 
-TASK-024 — Criar login e protected routes.
+Como usuário, quero informar e-mail e senha para acessar o sistema.
 
-# TASK-024 — Criar login e protected routes
+**Critérios de aceite**
 
-STATUS: BLOCKED
+- [ ] O formulário valida os campos antes de enviar.
+- [ ] A tela mostra carregamento e erro, e não permite envio duplo.
+- [ ] Depois do login, o usuário vai para o dashboard.
+- [ ] Página protegida sem sessão leva ao login.
+- [ ] OPERATOR não acessa `/users`.
 
-EPIC: EPIC-002
+**Testes**
 
-FEATURE: FEAT-002.5
+- Campos inválidos, carregamento, erro e sucesso.
+- Rota protegida com sessão, sem sessão e com perfil insuficiente.
 
-SIZE: M
+**Fora desta tarefa:** Recuperar senha e criar conta.
 
-DEPENDS ON: TASK-012, TASK-022, TASK-023, DEC-018
+## EMS-24 — Testar o login de ponta a ponta
 
-## CONTEXTO
+**Tipo:** Técnica · **Tamanho:** M · **Depende de:** EMS-23 · **Decisões:** DEC-020
 
-Não existe página de Login nem protected route. A API deve continuar sendo a fonte de autorização, mesmo que a SPA oculte controles.
+Queremos ter certeza de que tela, API e banco funcionam juntos.
 
-## OBJETIVO
+**Critérios de aceite**
 
-Permitir login e bloquear navegação não autorizada conforme sessão e role.
+- [ ] O Playwright sobe o sistema com um banco isolado.
+- [ ] O teste cobre entrar, errar a senha, sair e tentar voltar.
+- [ ] Uma falha guarda imagem e trace.
+- [ ] O comando está documentado.
 
-## O QUE VOCÊ DEVE FAZER
+**Testes**
 
-1. Criar página/formulário de Login.
-2. Validar request conforme DEC-003.
-3. Exibir loading, erro e sucesso.
-4. Redirecionar após login.
-5. Criar ProtectedRoute.
-6. Bloquear `/users` para OPERATOR conforme rota aprovada.
-7. Redirecionar sessão expirada para Login.
-8. Criar testes de componente.
+- Os quatro fluxos acima.
 
-## ONDE TRABALHAR
+**Fora desta tarefa:** Demais módulos.
 
-- `frontend/src/pages/`
-- `frontend/src/routes/`
-- `frontend/src/layouts/`
-- `frontend/src/validations/`
+# Sprint 5 — Clientes
 
-## NÃO FAÇA
+## EMS-25 — Definir as regras de cliente PF e PJ
 
-- Não implementar recuperação de senha.
-- Não criar tela de perfil.
-- Não substituir a policy backend.
-- Não escolher paths sem DEC-018.
+**Tipo:** História · **Tamanho:** M · **Depende de:** EMS-7 · **Decisões:** DEC-003, DEC-004, DEC-006
 
-## REGRAS TÉCNICAS
+O comercial atende pessoas e empresas. Um documento inválido no cadastro vira problema no pedido.
 
-- Login é público.
-- Área autenticada exige sessão.
-- Users exige ADMIN.
-- OPERATOR não deve acessar Users.
+**Critérios de aceite**
 
-## CRITÉRIOS DE ACEITE
+- [ ] O cliente é PF ou PJ.
+- [ ] CPF e CNPJ são validados pelos dígitos verificadores e guardados só com números.
+- [ ] Nome é obrigatório. E-mail e telefone são opcionais, com os limites da DEC-003.
 
-- [ ] Login válido redireciona.
-- [ ] Login inválido exibe erro e não cria sessão.
-- [ ] Rota sem sessão redireciona.
-- [ ] OPERATOR não navega para Users.
-- [ ] Backend continua rejeitando acesso direto.
+**Testes**
 
-## TESTES OBRIGATÓRIOS
+- `Theory` com documentos válidos e inválidos, com e sem pontuação.
+- Tipo inválido e campos fora do limite.
 
-- Formulário válido/inválido.
-- Loading e erro.
-- ProtectedRoute autenticada.
-- ProtectedRoute sem sessão.
-- Role insuficiente.
+**Fora desta tarefa:** Endereço, crédito e consulta à Receita.
 
-## COMO VALIDAR
+## EMS-26 — Cadastrar e consultar um cliente pela API
 
-```text
-npm run lint
-npm run build
-```
+**Tipo:** História · **Tamanho:** M · **Depende de:** EMS-11, EMS-15, EMS-25 · **Decisões:** DEC-001, DEC-004, DEC-006, DEC-019
 
-## EVIDÊNCIAS
+Como operador, quero cadastrar um cliente e abrir os dados dele depois.
 
-- Testes RTL.
-- URL das rotas.
-- Captura dos estados, se aplicável.
+**Critérios de aceite**
 
-## DEFINITION OF DONE
+- [ ] A tabela de clientes nasce por uma migration.
+- [ ] `POST /api/clients` e `GET /api/clients/{id}` funcionam para os dois perfis.
+- [ ] Documento repetido retorna 409, mesmo que o outro cliente esteja excluído.
+- [ ] Os endpoints estão no OpenAPI.
 
-- [ ] Login e rotas testados.
-- [ ] Estados de UI cobertos.
-- [ ] Autorização backend preservada.
+**Testes**
 
-## PRÓXIMA TASK
+- Integração: PF, PJ, inválido, repetido, não encontrado e sem sessão.
 
-TASK-025 — Criar testes de autenticação e autorização.
+**Fora desta tarefa:** Listagem.
 
-# TASK-025 — Criar testes de autenticação e autorização
+## EMS-27 — Listar e filtrar clientes pela API
 
-STATUS: BLOCKED
+**Tipo:** História · **Tamanho:** M · **Depende de:** EMS-26 · **Decisões:** DEC-002, DEC-004
 
-EPIC: EPIC-002
+Com centenas de clientes, o operador precisa achar um rapidamente.
 
-FEATURE: FEAT-002.6
+**Critérios de aceite**
 
-SIZE: M
+- [ ] `GET /api/clients` pagina conforme a DEC-002.
+- [ ] Filtra por texto, tipo e documento.
+- [ ] Clientes excluídos não aparecem.
+- [ ] O formato de página pode ser usado pelos outros módulos.
 
-DEPENDS ON: TASK-014, TASK-015, TASK-018, TASK-019, TASK-020, TASK-021, TASK-022
+**Testes**
 
-## CONTEXTO
+- Lista vazia, primeira página, página seguinte, filtros e limite de `pageSize`.
 
-Login, refresh, logout, JWT e RBAC são os controles de maior risco. Nenhum teste automatizado existe.
+**Fora desta tarefa:** Exportar.
 
-## OBJETIVO
+## EMS-28 — Editar e excluir clientes pela API
 
-Criar uma suíte de autenticação que detecte regressões de segurança e comportamento.
+**Tipo:** História · **Tamanho:** P · **Depende de:** EMS-26 · **Decisões:** DEC-004, DEC-005
 
-## O QUE VOCÊ DEVE FAZER
+Dados mudam, e cadastros errados precisam sair da lista sem apagar o histórico.
 
-1. Criar testes unitários de BCrypt e JWT.
-2. Criar testes de integração de login/refresh/logout.
-3. Criar matriz 401/403 por role.
-4. Testar token expirado/revogado.
-5. Testar CORS, headers e rate limit quando TASK-005 estiver concluída.
-6. Criar testes de auth state no frontend.
-7. Registrar evidências.
+**Critérios de aceite**
 
-## ONDE TRABALHAR
+- [ ] `PUT` e `DELETE /api/clients/{id}` funcionam para os dois perfis.
+- [ ] A exclusão só marca o cliente como excluído.
+- [ ] Cliente excluído retorna 404 nas consultas normais.
 
-- `backend/src/EnterpriseManagement.Tests/Auth/`
-- `backend/src/EnterpriseManagement.Tests/Integration/`
-- `frontend/src/**/*.test.*`
+**Testes**
 
-## NÃO FAÇA
+- Edição válida, inválida e com documento de outro cliente.
+- Exclusão seguida de consulta.
 
-- Não usar teste que passe sem verificar status/persistência.
-- Não marcar PASS por build.
-- Não testar banco de produção.
-- Não esconder findings de segurança.
+**Fora desta tarefa:** Restaurar excluídos.
 
-## REGRAS TÉCNICAS
+## EMS-29 — Ver a lista de clientes na tela
 
-- BCrypt, claims e expiração são requisitos.
-- 401 e 403 têm semântica definida.
-- Ausência de evidência é NOT_VERIFIED.
+**Tipo:** História · **Tamanho:** M · **Depende de:** EMS-23, EMS-27 · **Decisões:** DEC-002, DEC-018
 
-## CRITÉRIOS DE ACEITE
+Como operador, quero encontrar um cliente pela tela.
 
-- [ ] Happy path de cada auth endpoint é coberto.
-- [ ] Credenciais inválidas são cobertas.
-- [ ] Refresh revogado/expirado é coberto.
-- [ ] Matriz RBAC é coberta.
-- [ ] Testes de segurança transversal existem ou estão explicitamente bloqueados.
+**Critérios de aceite**
 
-## TESTES OBRIGATÓRIOS
+- [ ] A lista tem busca, filtro de tipo e paginação.
+- [ ] Carregamento, lista vazia, erro e tentar de novo estão visíveis.
 
-- Unitários de token e hash.
-- Integração de endpoints.
-- RTL de AuthContext e Login.
-- E2E de sessão quando TASK-015 estiver pronta.
+**Testes**
 
-## COMO VALIDAR
+- Lista, filtro, troca de página e os quatro estados.
 
-```text
-dotnet test EnterpriseManagement.slnx
-npm test
-```
+**Fora desta tarefa:** Cadastro.
 
-## EVIDÊNCIAS
+## EMS-30 — Cadastrar, editar e excluir clientes na tela
 
-- Relatório de testes.
-- Nomes dos cenários.
-- Requests/respostas sanitizadas.
+**Tipo:** História · **Tamanho:** M · **Depende de:** EMS-28, EMS-29 · **Decisões:** DEC-003, DEC-006
 
-## DEFINITION OF DONE
+Como operador, quero manter o cadastro sem depender do time técnico.
 
-- [ ] Auth e RBAC testados.
-- [ ] Findings registrados.
-- [ ] Comandos executáveis.
+**Critérios de aceite**
 
-## PRÓXIMA TASK
+- [ ] O formulário se adapta a PF e PJ.
+- [ ] Erros da API aparecem no campo certo, inclusive documento repetido.
+- [ ] Excluir pede confirmação.
+- [ ] A lista reflete a mudança.
 
-TASK-026 — Criar DTOs e validação de User.
+**Testes**
 
-# TASK-026 — Criar DTOs e validação de User
+- Envio válido e inválido, documento repetido, edição e confirmação de exclusão.
 
-STATUS: BLOCKED
+**Fora desta tarefa:** Importar planilha.
 
-EPIC: EPIC-003
+## EMS-31 — Testar o fluxo de clientes de ponta a ponta
 
-FEATURE: FEAT-003.1
+**Tipo:** Técnica · **Tamanho:** P · **Depende de:** EMS-24, EMS-30 · **Decisões:** DEC-020
 
-SIZE: S
+É o primeiro módulo completo e serve de modelo para os próximos.
 
-DEPENDS ON: TASK-004, TASK-006, DEC-003, DEC-010
+**Critérios de aceite**
 
-## CONTEXTO
+- [ ] O Playwright cadastra, busca, edita e exclui um cliente.
+- [ ] O fluxo passa com ADMIN e com OPERATOR.
 
-User possui campos de domínio, mas a API não possui DTOs nem regras de required, email unique ou password.
+**Testes**
 
-## OBJETIVO
+- O fluxo acima.
 
-Criar contratos de entrada/saída e validação de User sem retornar PasswordHash.
+**Fora desta tarefa:** Outros módulos.
 
-## O QUE VOCÊ DEVE FAZER
+# Sprint 6 — Usuários
 
-1. Criar DTOs de create, update, detail e list.
-2. Definir required e lengths conforme DEC-003.
-3. Validar role ADMIN/OPERATOR.
-4. Definir email conforme DEC-010.
-5. Remover PasswordHash de todos os responses.
-6. Criar testes de validator e mapping.
+## EMS-32 — Consultar usuários pela API
 
-## ONDE TRABALHAR
+**Tipo:** História · **Tamanho:** P · **Depende de:** EMS-15, EMS-27 · **Decisões:** DEC-002, DEC-003, DEC-004
 
-- `backend/src/EnterpriseManagement.Application/Users/`
-- DTOs, validators e testes
+Como administrador, quero ver quem tem acesso.
 
-## NÃO FAÇA
+**Critérios de aceite**
 
-- Não implementar endpoint.
-- Não inventar regex, tamanho ou unicidade.
-- Não permitir alteração de IsDeleted por request comum.
+- [ ] `GET /api/users` e `GET /api/users/{id}` funcionam só para ADMIN.
+- [ ] A lista filtra por texto, perfil e excluídos.
+- [ ] O hash da senha e os tokens nunca aparecem.
 
-## REGRAS TÉCNICAS
+**Testes**
 
-- Roles são ADMIN e OPERATOR.
-- PasswordHash nunca é response.
-- Email é decidido em DEC-010.
+- Paginação, filtros, não encontrado, 401 e 403.
+- Resposta sem dados sensíveis.
 
-## CRITÉRIOS DE ACEITE
+**Fora desta tarefa:** Tela.
 
-- [ ] DTOs cobrem operações necessárias.
-- [ ] Campos inválidos são rejeitados.
-- [ ] Role inválida é rejeitada.
-- [ ] Hash não aparece no response.
+## EMS-33 — Cadastrar, editar e excluir usuários pela API
 
-## TESTES OBRIGATÓRIOS
+**Tipo:** História · **Tamanho:** G · **Depende de:** EMS-32 · **Decisões:** DEC-003, DEC-004, DEC-010, DEC-012, DEC-024
 
-- DTO válido.
-- Name/email/role/password inválidos.
-- Serialização sem PasswordHash.
+Como administrador, quero dar, mudar e retirar acessos.
 
-## COMO VALIDAR
+**Critérios de aceite**
 
-```text
-dotnet build EnterpriseManagement.slnx
-dotnet test EnterpriseManagement.slnx
-```
+- [ ] `POST`, `PUT` e `DELETE /api/users` funcionam só para ADMIN.
+- [ ] A senha segue a DEC-010 e é guardada com BCrypt.
+- [ ] E-mail repetido retorna 409.
+- [ ] O último ADMIN ativo não pode ser excluído nem rebaixado.
+- [ ] Trocar senha ou perfil, ou excluir, encerra a sessão do usuário.
+- [ ] As mudanças geram auditoria.
 
-## EVIDÊNCIAS
+**Testes**
 
-- DTOs.
-- Testes de validação.
-- Contrato OpenAPI.
+- Unitários da regra do último ADMIN e da senha.
+- Integração de cada operação, incluindo 403 e 409.
 
-## DEFINITION OF DONE
+**Fora desta tarefa:** Recuperar senha.
 
-- [ ] Contrato de User aprovado.
-- [ ] Validação testada.
-- [ ] Segredos não expostos.
+## EMS-34 — Gerenciar usuários na tela
 
-## PRÓXIMA TASK
+**Tipo:** História · **Tamanho:** M · **Depende de:** EMS-30, EMS-33 · **Decisões:** DEC-010, DEC-018
 
-TASK-027 — Implementar consultas de User.
+Como administrador, quero fazer tudo isso pela tela.
 
-# TASK-027 — Implementar consultas de User
+**Critérios de aceite**
 
-STATUS: BLOCKED
+- [ ] Lista, filtros, cadastro, edição e exclusão funcionam.
+- [ ] OPERATOR não vê o menu nem acessa a página.
+- [ ] A senha nunca é exibida.
 
-EPIC: EPIC-003
+**Testes**
 
-FEATURE: FEAT-003.1
+- Lista, formulário, erros da API e bloqueio do OPERATOR.
+- Playwright com ADMIN e OPERATOR.
 
-SIZE: M
+**Fora desta tarefa:** Tela de perfil.
 
-DEPENDS ON: TASK-010, TASK-026, DEC-002, DEC-004
+# Sprint 7 — Produtos
 
-## CONTEXTO
+## EMS-35 — Manter produtos pela API
 
-As APIs de listagem e detalhe de Users precisam de paginação, filtros e query de soft delete. A paginação e os filtros estão na DEC-002, e o soft delete na DEC-004.
+**Tipo:** História · **Tamanho:** M · **Depende de:** EMS-27, EMS-28 · **Decisões:** DEC-002, DEC-003, DEC-004, DEC-007
 
-## OBJETIVO
+Como operador, quero manter o catálogo com preço correto. O MVP não controla estoque.
 
-Implementar services de listagem e consulta de User, sem endpoint nesta task.
+**Critérios de aceite**
 
-## O QUE VOCÊ DEVE FAZER
+- [ ] As cinco rotas de `/api/products` funcionam para os dois perfis.
+- [ ] Preço é positivo e gravado com duas casas decimais.
+- [ ] A lista tem paginação e busca.
+- [ ] A exclusão só marca o produto como excluído.
 
-1. Implementar list com paginação aprovada.
-2. Implementar filtros aprovados.
-3. Implementar detail por ID.
-4. Aplicar query filter de IsDeleted.
-5. Mapear para DTOs seguros.
-6. Criar testes de lista vazia, página, filtro e not found.
+**Testes**
 
-## ONDE TRABALHAR
+- Unitários de preço e campos.
+- Integração das cinco rotas e da precisão do preço.
 
-- `backend/src/EnterpriseManagement.Application/Users/`
-- `backend/src/EnterpriseManagement.Infrastructure/Persistence/Users/`
-- Testes
+**Fora desta tarefa:** Estoque, SKU e moeda.
 
-## NÃO FAÇA
+## EMS-36 — Manter produtos na tela
 
-- Não criar endpoints.
-- Não retornar hash.
-- Não inventar filtros ou defaults.
+**Tipo:** História · **Tamanho:** M · **Depende de:** EMS-30, EMS-35 · **Decisões:** DEC-007, DEC-018
 
-## REGRAS TÉCNICAS
+Como operador, quero cadastrar e atualizar produtos pela tela.
 
-- Paginação/filtros são diferenciais, mas formato é DEC-002.
-- User deletado não deve aparecer em consulta normal (DEC-004).
+**Critérios de aceite**
 
-## CRITÉRIOS DE ACEITE
+- [ ] Lista, busca, cadastro, edição e exclusão funcionam.
+- [ ] O preço aparece em reais.
+- [ ] Os estados de tela seguem o padrão de clientes.
 
-- [ ] Lista respeita contrato de paginação.
-- [ ] Filtros aprovados funcionam.
-- [ ] ID inexistente retorna not found no serviço/API.
-- [ ] Registros deletados ficam ocultos conforme decisão.
+**Testes**
 
-## TESTES OBRIGATÓRIOS
+- Lista, formulário, preço inválido e exclusão.
+- Playwright do fluxo completo.
 
-- Lista vazia.
-- Página inicial e seguinte.
-- Filtro com e sem resultado.
-- Detalhe existente/inexistente.
-- Usuário deletado.
+**Fora desta tarefa:** Fotos de produto.
 
-## COMO VALIDAR
+# Sprint 8 — Pedidos
 
-```text
-dotnet build EnterpriseManagement.slnx
-dotnet test EnterpriseManagement.slnx
-```
+## EMS-37 — Definir as regras de pedido
 
-## EVIDÊNCIAS
+**Tipo:** História · **Tamanho:** M · **Depende de:** EMS-25, EMS-35 · **Decisões:** DEC-004, DEC-005, DEC-007, DEC-008, DEC-009
 
-- Testes de integração.
-- Query logs sem PII indevida.
-- Contrato de paginação.
+É a regra mais importante do sistema: total errado vira prejuízo.
 
-## DEFINITION OF DONE
+**Critérios de aceite**
 
-- [ ] Consultas implementadas.
-- [ ] Soft delete testado.
-- [ ] Sem hash exposto.
+- [ ] O pedido tem cliente, itens, total e um dos três status.
+- [ ] Quantidade vai de 1 a 9.999, e o produto não se repete no pedido.
+- [ ] O preço é copiado do produto na hora da venda.
+- [ ] O total segue a DEC-007.
+- [ ] Só Pendente pode mudar, e só para Concluído ou Cancelado.
 
-## PRÓXIMA TASK
+**Testes**
 
-TASK-028 — Expor CRUD de Users para ADMIN.
+- `Theory` com cálculos e limites.
+- Todas as combinações de status.
 
-# TASK-028 — Expor CRUD de Users para ADMIN
+**Fora desta tarefa:** Desconto, frete e pagamento.
 
-STATUS: BLOCKED
+## EMS-38 — Registrar um pedido pela API
 
-EPIC: EPIC-003
+**Tipo:** História · **Tamanho:** G · **Depende de:** EMS-26, EMS-37 · **Decisões:** DEC-005, DEC-007, DEC-009
 
-FEATURE: FEAT-003.1
+Como operador, quero registrar a venda de vários produtos para um cliente.
 
-SIZE: M
+**Critérios de aceite**
 
-DEPENDS ON: TASK-022, TASK-026, TASK-027, DEC-001, DEC-004
+- [ ] `POST /api/orders` grava pedido e itens juntos ou não grava nada.
+- [ ] O total é calculado no servidor.
+- [ ] Cliente ou produto inexistente ou excluído é recusado.
+- [ ] As tabelas usam `RESTRICT`, e excluir cliente ou produto mantém o histórico.
 
-## CONTEXTO
+**Testes**
 
-As rotas de Users são cinco e a matriz da especificação restringe Users a ADMIN. O backend ainda não possui endpoints de negócio.
+- Sucesso, produto repetido, quantidade inválida e falha no segundo item.
+- Mudança de preço do produto não altera o pedido antigo.
 
-## OBJETIVO
+**Fora desta tarefa:** Estoque.
 
-Implementar os endpoints de User com validação, autorização ADMIN, soft delete e OpenAPI.
+## EMS-39 — Consultar pedidos pela API
 
-## O QUE VOCÊ DEVE FAZER
+**Tipo:** História · **Tamanho:** M · **Depende de:** EMS-38 · **Decisões:** DEC-002, DEC-004, DEC-005
 
-1. Implementar `GET /api/users`.
-2. Implementar `GET /api/users/{id}`.
-3. Implementar `POST /api/users` com BCrypt.
-4. Implementar `PUT /api/users/{id}`.
-5. Implementar `DELETE /api/users/{id}` como soft delete aprovado.
-6. Aplicar policy ADMIN em todos os endpoints.
-7. Adicionar testes por role e operação.
+Como operador, quero achar um pedido e ver os itens.
 
-## ONDE TRABALHAR
+**Critérios de aceite**
 
-- `backend/src/EnterpriseManagement.Api/Users/`
-- `Application/Users/`
-- Testes de integração
+- [ ] `GET /api/orders` e `GET /api/orders/{id}` funcionam para os dois perfis.
+- [ ] A lista filtra por status, cliente e documento.
+- [ ] Pedidos antigos continuam legíveis se o cliente ou o produto foi excluído.
 
-## NÃO FAÇA
+**Testes**
 
-- Não permitir OPERATOR.
-- Não adicionar rotas fora da especificação.
-- Não retornar PasswordHash.
-- Não excluir fisicamente sem decisão.
+- Paginação, filtros, detalhe, não encontrado e histórico com excluídos.
 
-## REGRAS TÉCNICAS
+**Fora desta tarefa:** Relatórios.
 
-- Users é exclusivo de ADMIN.
-- Senhas são hasheadas com BCrypt.
-- Soft delete segue DEC-004.
+## EMS-40 — Editar o pedido e mudar o status pela API
 
-## CRITÉRIOS DE ACEITE
+**Tipo:** História · **Tamanho:** M · **Depende de:** EMS-39 · **Decisões:** DEC-008, DEC-009
 
-- [ ] ADMIN executa as cinco operações.
-- [ ] OPERATOR recebe 403.
-- [ ] Token inválido recebe 401.
-- [ ] Senha nunca é retornada.
-- [ ] DELETE executa soft delete.
+Como operador, quero corrigir um pedido pendente e marcar quando for concluído ou cancelado.
 
-## TESTES OBRIGATÓRIOS
+**Critérios de aceite**
 
-- CRUD completo.
-- Duplicate/invalid input.
-- Not found.
-- Unauthorized/forbidden.
-- Soft delete.
+- [ ] `PUT /api/orders/{id}` só aceita pedido Pendente e recalcula o total.
+- [ ] `PATCH /api/orders/{id}/status` segue a DEC-008.
+- [ ] Repetir o mesmo status não dá erro, e mudança proibida retorna 409.
+- [ ] Duas alterações ao mesmo tempo não corrompem o pedido.
 
-## COMO VALIDAR
+**Testes**
 
-```text
-dotnet build EnterpriseManagement.slnx
-dotnet test EnterpriseManagement.slnx
-```
+- Edição em cada status, matriz de status e concorrência.
 
-## EVIDÊNCIAS
+**Fora desta tarefa:** Excluir pedido.
 
-- Testes por endpoint.
-- OpenAPI.
-- Query de banco confirmando hash e IsDeleted.
+## EMS-41 — Consultar pedidos na tela
 
-## DEFINITION OF DONE
+**Tipo:** História · **Tamanho:** M · **Depende de:** EMS-30, EMS-39 · **Decisões:** DEC-018
 
-- [ ] Cinco endpoints implementados.
-- [ ] RBAC testado.
-- [ ] OpenAPI atualizado.
+Como operador, quero acompanhar os pedidos do dia a dia.
 
-## PRÓXIMA TASK
+**Critérios de aceite**
 
-TASK-029 — Criar telas de User Management.
+- [ ] A lista tem filtros e paginação.
+- [ ] O detalhe mostra cliente, itens, status e total da API.
 
-# TASK-029 — Criar telas de User Management
+**Testes**
 
-STATUS: BLOCKED
+- Lista, filtros, detalhe e estados de tela.
 
-EPIC: EPIC-003
+**Fora desta tarefa:** Criar pedido.
 
-FEATURE: FEAT-003.2
+## EMS-42 — Registrar e acompanhar um pedido na tela
 
-SIZE: M
+**Tipo:** História · **Tamanho:** G · **Depende de:** EMS-36, EMS-40, EMS-41 · **Decisões:** DEC-008, DEC-009, DEC-018
 
-DEPENDS ON: TASK-013, TASK-024, TASK-028, DEC-018
+Como operador, quero montar o pedido, conferir o total e mudar o status.
 
-## CONTEXTO
+**Critérios de aceite**
 
-ADMIN precisa de uma interface para listar e manter usuários. OPERATOR não deve acessar a área.
+- [ ] Dá para escolher o cliente e adicionar vários produtos.
+- [ ] O total final é o que a API devolve.
+- [ ] Só aparecem as mudanças de status permitidas.
+- [ ] Se algo falhar, os dados digitados continuam na tela.
 
-## OBJETIVO
+**Testes**
 
-Criar a página de listagem, filtros, paginação e links para create/edit/delete.
+- Criação válida e inválida, erro da API e mudança de status.
+- Playwright: criar, consultar e concluir um pedido.
 
-## O QUE VOCÊ DEVE FAZER
+**Fora desta tarefa:** Impressão.
 
-1. Criar rota de Users conforme DEC-018.
-2. Consumir list endpoint.
-3. Criar filtros e paginação.
-4. Criar loading, empty e error states.
-5. Adicionar links para create/edit/delete.
-6. Impedir navegação de OPERATOR.
-7. Criar testes de componente.
+# Sprint 9 — Dashboard
 
-## ONDE TRABALHAR
+## EMS-43 — Calcular os indicadores pela API
 
-- `frontend/src/pages/Users/`
-- `frontend/src/components/`
-- `frontend/src/hooks/`
-- `frontend/src/validations/`
+**Tipo:** História · **Tamanho:** M · **Depende de:** EMS-39 · **Decisões:** DEC-004, DEC-007, DEC-017
 
-## NÃO FAÇA
+Como gestor, quero ver totais confiáveis de clientes, produtos, pedidos e receita.
 
-- Não criar página de OPERATOR.
-- Não fazer autorização apenas visual.
-- Não duplicar validação que deve ser do backend.
-- Não usar tabela sem estado de loading.
+**Critérios de aceite**
 
-## REGRAS TÉCNICAS
+- [ ] `GET /api/dashboard` retorna os sete indicadores da DEC-017 para os dois perfis.
+- [ ] A receita soma só pedidos Concluído.
+- [ ] Excluídos ficam de fora.
+- [ ] Banco vazio retorna zeros.
 
-- ADMIN é o único role autorizado.
-- Paginação/filtro seguem DEC-002.
-- Senhas não são exibidas.
+**Testes**
 
-## CRITÉRIOS DE ACEITE
+- Cada indicador com dados conhecidos, banco vazio, excluídos e sem sessão.
 
-- [ ] ADMIN vê a rota e a lista.
-- [ ] Filtros alteram a query.
-- [ ] Paginação não duplica registros.
-- [ ] Loading/empty/error são visíveis.
-- [ ] Hash não aparece.
+**Fora desta tarefa:** Gráficos e filtro por período.
 
-## TESTES OBRIGATÓRIOS
+## EMS-44 — Mostrar os indicadores na tela
 
-- Renderização da lista.
-- Filtro e paginação.
-- Estados de API.
-- Bloqueio para OPERATOR.
+**Tipo:** História · **Tamanho:** P · **Depende de:** EMS-23, EMS-43 · **Decisões:** DEC-017, DEC-018
 
-## COMO VALIDAR
+Como gestor, quero entender a situação em poucos segundos.
 
-```text
-npm run lint
-npm run build
-```
+**Critérios de aceite**
 
-## EVIDÊNCIAS
+- [ ] A tela inicial mostra os sete cards.
+- [ ] A receita aparece em reais.
+- [ ] Carregamento, vazio, erro e tentar de novo funcionam.
 
-- Testes RTL.
-- URL da rota.
-- Captura dos estados, se usada.
+**Testes**
 
-## DEFINITION OF DONE
+- Cards e estados de tela.
+- Playwright confere os números depois de um pedido concluído.
 
-- [ ] Listagem funcional.
-- [ ] Estados cobertos.
-- [ ] Backend continua sendo autoridade.
+**Fora desta tarefa:** Gráficos.
 
-## PRÓXIMA TASK
+# Sprint 10 — Entrega
 
-TASK-030 — Testar User Management.
+## EMS-45 — Revisar a segurança e a suíte de testes
 
-# TASK-030 — Testar User Management
+**Tipo:** Técnica · **Tamanho:** M · **Depende de:** EMS-18, EMS-34, EMS-42, EMS-44 · **Decisões:** DEC-014, DEC-015, DEC-016, DEC-020, DEC-024
 
-STATUS: BLOCKED
+Antes de entregar, o time confere o sistema inteiro, e não só cada parte.
 
-EPIC: EPIC-003
+**Critérios de aceite**
 
-FEATURE: FEAT-003.3
+- [ ] As auditorias do NuGet e do npm foram refeitas, e todo alerta alto tem correção ou decisão.
+- [ ] Não há segredo no repositório, nos logs ou nas respostas.
+- [ ] Toda rota tem teste de acesso por perfil.
+- [ ] Testes repetidos ou instáveis foram corrigidos.
 
-SIZE: M
+**Testes**
 
-DEPENDS ON: TASK-014, TASK-015, TASK-028, TASK-029
+- Suítes completas do backend, do frontend e do Playwright.
 
-## CONTEXTO
+**Fora desta tarefa:** Funcionalidades novas.
 
-User Management reúne hash, roles, paginação, soft delete e UI. A cobertura deve evitar que uma feature seja considerada concluída apenas por build.
+## EMS-46 — Completar o pipeline
 
-## OBJETIVO
+**Tipo:** Técnica · **Tamanho:** P · **Depende de:** EMS-45 · **Decisões:** DEC-021, DEC-022
 
-Cobrir User Management nas camadas de domínio, API, autorização e frontend.
+O pipeline deve barrar qualquer coisa que quebre o sistema.
 
-## O QUE VOCÊ DEVE FAZER
+**Critérios de aceite**
 
-1. Criar testes de DTO/validator.
-2. Criar testes de create/read/update/delete.
-3. Criar matriz ADMIN/OPERATOR.
-4. Criar testes de duplicate, invalid e not found.
-5. Criar testes de soft delete.
-6. Criar testes RTL da listagem e formulário.
-7. Registrar relatório.
+- [ ] O pull request roda build, testes, lint, auditoria e Playwright.
+- [ ] Uma falha bloqueia o merge.
+- [ ] Os relatórios ficam guardados na execução.
 
-## ONDE TRABALHAR
+**Testes**
 
-- `backend/src/EnterpriseManagement.Tests/Users/`
-- `frontend/src/pages/Users/**/*.test.*`
-- Fixtures de teste
+- Falha proposital em um pull request de teste.
 
-## NÃO FAÇA
+**Fora desta tarefa:** Publicar em produção.
 
-- Não testar apenas snapshot.
-- Não considerar build como teste.
-- Não usar dados de produção.
+## EMS-47 — Fechar a documentação
 
-## REGRAS TÉCNICAS
+**Tipo:** Técnica · **Tamanho:** P · **Depende de:** EMS-45 · **Decisões:** DEC-020, DEC-023
 
-- Senha deve estar hasheada.
-- OPERATOR não acessa Users.
-- Soft delete é o comportamento aprovado.
+Quem abrir o repositório deve entender o sistema e conseguir rodá-lo.
 
-## CRITÉRIOS DE ACEITE
+**Critérios de aceite**
 
-- [ ] Happy path completo coberto.
-- [ ] Erros relevantes cobertos.
-- [ ] RBAC coberto.
-- [ ] Soft delete e hash verificados.
-- [ ] Estados UI cobertos.
+- [ ] O README explica o que é, como rodar e como testar.
+- [ ] `architecture.md` descreve backend, banco e segurança.
+- [ ] As rotas do OpenAPI conferem com as da API.
+- [ ] Migrations, rollback e problemas comuns estão documentados.
 
-## TESTES OBRIGATÓRIOS
+**Testes**
 
-- Unitários de validator.
-- Integração de endpoints.
-- RTL de lista/formulário.
-- E2E de Users quando TASK-015 estiver pronta.
+- Seguir o README em um clone novo.
 
-## COMO VALIDAR
+**Fora desta tarefa:** Mudar a especificação.
 
-```text
-dotnet test EnterpriseManagement.slnx
-npm test
-```
+## EMS-48 — Validar e publicar a versão 1.0
 
-## EVIDÊNCIAS
+**Tipo:** Técnica · **Tamanho:** P · **Depende de:** EMS-46, EMS-47 · **Decisões:** DEC-021, DEC-023
 
-- Relatório de testes.
-- Matriz de cenários.
-- Requests/respostas sanitizadas.
+Última conferência antes de dizer que está pronto.
 
-## DEFINITION OF DONE
+**Critérios de aceite**
 
-- [ ] User Management testada.
-- [ ] Falhas são detectáveis.
-- [ ] Evidência registrada.
+- [ ] Os seis fluxos foram conferidos à mão: login, usuários, clientes, produtos, pedidos e dashboard.
+- [ ] Cada requisito da especificação tem tarefa e teste.
+- [ ] O que ficou pendente está escrito.
+- [ ] A versão 1.0 está marcada no GitHub, com notas.
 
-## PRÓXIMA TASK
+**Testes**
 
-TASK-031 — Criar DTOs e validação de Client.
+- Roteiro manual dos seis fluxos.
 
-# TASK-031 — Criar DTOs e validação de Client
+**Fora desta tarefa:** Hospedagem, que depende de uma decisão nova.
 
-STATUS: BLOCKED
+# Numeração antiga
 
-EPIC: EPIC-004
+As decisões citam os números antigos, de TASK-001 a TASK-060. O texto original está em [archive/backlog-2026-12.md](archive/backlog-2026-12.md), só para consulta.
 
-FEATURE: FEAT-004.1
-
-SIZE: S
-
-DEPENDS ON: TASK-004, TASK-007, DEC-003, DEC-006
-
-## CONTEXTO
-
-Client possui Type, Document, Name, Email e Phone. As regras de PF/PJ e de documento estão na DEC-006.
-
-## OBJETIVO
-
-Definir DTOs e validações de Client sem inventar regras de CPF/CNPJ.
-
-## O QUE VOCÊ DEVE FAZER
-
-1. Criar DTOs de create/update/read/list.
-2. Validar tipo PF/PJ.
-3. Aplicar regras de document conforme DEC-006.
-4. Validar Name, Email e Phone conforme DEC-003.
-5. Definir resposta sem campos não existentes.
-6. Criar testes de validator.
-
-## ONDE TRABALHAR
-
-- `backend/src/EnterpriseManagement.Application/Clients/`
-- DTOs, validators e testes
-
-## NÃO FAÇA
-
-- Não adicionar endereço ou score.
-- Não inventar algoritmo de CPF/CNPJ.
-- Não implementar endpoint.
-
-## REGRAS TÉCNICAS
-
-- PF/PJ é obrigatório.
-- Document segue decisão DEC-006.
-- Unicidade é condicional à aprovação.
-
-## CRITÉRIOS DE ACEITE
-
-- [ ] PF/PJ possuem contrato.
-- [ ] Documento inválido é rejeitado conforme decisão.
-- [ ] Duplicidade tem tratamento definido.
-- [ ] Campos condicionais são validados.
-
-## TESTES OBRIGATÓRIOS
-
-- PF válido.
-- PJ válido.
-- Tipo inválido.
-- Documento vazio/inválido.
-- Duplicate conforme decisão.
-
-## COMO VALIDAR
-
-```text
-dotnet build EnterpriseManagement.slnx
-dotnet test EnterpriseManagement.slnx
-```
-
-## EVIDÊNCIAS
-
-- DTOs.
-- Testes de validação.
-- DEC-006 aplicada.
-
-## DEFINITION OF DONE
-
-- [ ] Contrato Client aprovado.
-- [ ] Validação testada.
-- [ ] Nenhuma regra inventada.
-
-## PRÓXIMA TASK
-
-TASK-032 — Implementar service de Client.
-
-# TASK-032 — Implementar service de Client
-
-STATUS: BLOCKED
-
-EPIC: EPIC-004
-
-FEATURE: FEAT-004.1
-
-SIZE: M
-
-DEPENDS ON: TASK-010, TASK-031, DEC-002, DEC-004, DEC-005, DEC-006
-
-## CONTEXTO
-
-Clients precisam de CRUD, consulta paginada e filtro, com relação com Orders. O delete behavior com pedidos é DEC-005.
-
-## OBJETIVO
-
-Implementar a camada de aplicação de Client com persistência, filtros, mapping e soft delete aprovado.
-
-## O QUE VOCÊ DEVE FAZER
-
-1. Implementar create/update.
-2. Implementar list/get.
-3. Aplicar paginação e filtros de DEC-002.
-4. Aplicar query filter de soft delete.
-5. Respeitar delete behavior com Order.
-6. Criar testes de integração.
-
-## ONDE TRABALHAR
-
-- `backend/src/EnterpriseManagement.Application/Clients/`
-- `backend/src/EnterpriseManagement.Infrastructure/Persistence/Clients/`
-- Testes
-
-## NÃO FAÇA
-
-- Não implementar UI.
-- Não implementar stock.
-- Não excluir fisicamente.
-- Não apagar Order por cascade não aprovado.
-
-## REGRAS TÉCNICAS
-
-- PF/PJ e documento seguem DEC-006.
-- Client possui N Orders.
-- Soft delete e delete behavior são decisões explícitas.
-
-## CRITÉRIOS DE ACEITE
-
-- [ ] CRUD persiste campos válidos.
-- [ ] Lista e filtros seguem contrato.
-- [ ] Registro deletado não aparece em consulta normal.
-- [ ] Pedido relacionado não é corrompido.
-
-## TESTES OBRIGATÓRIOS
-
-- Create/read/update/delete lógico.
-- Filtros e paginação.
-- Duplicate.
-- Not found.
-- Cliente com Order e delete behavior.
-
-## COMO VALIDAR
-
-```text
-dotnet build EnterpriseManagement.slnx
-dotnet test EnterpriseManagement.slnx
-```
-
-## EVIDÊNCIAS
-
-- Testes de integração.
-- Query de banco.
-- ADR de delete behavior.
-
-## DEFINITION OF DONE
-
-- [ ] Service Client testado.
-- [ ] Relacionamento preservado.
-- [ ] Soft delete comprovado.
-
-## PRÓXIMA TASK
-
-TASK-033 — Expor CRUD de Clients.
-
-# TASK-033 — Expor CRUD de Clients
-
-STATUS: BLOCKED
-
-EPIC: EPIC-004
-
-FEATURE: FEAT-004.1
-
-SIZE: M
-
-DEPENDS ON: TASK-022, TASK-031, TASK-032
-
-## CONTEXTO
-
-As cinco rotas de Clients devem ser acessíveis a ADMIN e OPERATOR. O service existe somente após TASK-032.
-
-## OBJETIVO
-
-Expor list, detail, create, update e delete com contrato, validação e policy.
-
-## O QUE VOCÊ DEVE FAZER
-
-1. Implementar `GET /api/clients`.
-2. Implementar `GET /api/clients/{id}`.
-3. Implementar `POST /api/clients`.
-4. Implementar `PUT /api/clients/{id}`.
-5. Implementar `DELETE /api/clients/{id}`.
-6. Aplicar policies e erros comuns.
-7. Adicionar OpenAPI e testes.
-
-## ONDE TRABALHAR
-
-- `backend/src/EnterpriseManagement.Api/Clients/`
-- `Application/Clients/`
-- Testes de integração
-
-## NÃO FAÇA
-
-- Não adicionar rotas extras.
-- Não remover policy de OPERATOR.
-- Não implement delete behavior fora do service.
-
-## REGRAS TÉCNICAS
-
-- ADMIN e OPERATOR têm acesso.
-- Validação de documento segue DEC-006.
-- Erros/paginação seguem TASK-004.
-
-## CRITÉRIOS DE ACEITE
-
-- [ ] Cinco endpoints funcionam.
-- [ ] Ambos os roles autorizados acessam.
-- [ ] Anônimo recebe 401.
-- [ ] Validação e delete behavior são respeitados.
-- [ ] OpenAPI documenta o contrato.
-
-## TESTES OBRIGATÓRIOS
-
-- CRUD completo.
-- Role matrix.
-- Invalid/duplicate/not found.
-- Soft delete.
-
-## COMO VALIDAR
-
-```text
-dotnet build EnterpriseManagement.slnx
-dotnet test EnterpriseManagement.slnx
-```
-
-## EVIDÊNCIAS
-
-- Testes.
-- OpenAPI.
-- Requests sanitizadas.
-
-## DEFINITION OF DONE
-
-- [ ] CRUD de Clients exposto.
-- [ ] RBAC aplicado.
-- [ ] Contrato documentado.
-
-## PRÓXIMA TASK
-
-TASK-034 — Criar telas de Client Management.
-
-# TASK-034 — Criar telas de Client Management
-
-STATUS: BLOCKED
-
-EPIC: EPIC-004
-
-FEATURE: FEAT-004.2
-
-SIZE: M
-
-DEPENDS ON: TASK-013, TASK-033, DEC-018
-
-## CONTEXTO
-
-ADMIN e OPERATOR precisam cadastrar e consultar clientes PF/PJ. O caminho das rotas e a UX de formulário são DEC-018.
-
-## OBJETIVO
-
-Criar listagem, filtros, paginação, detail e formulário condicional PF/PJ.
-
-## O QUE VOCÊ DEVE FAZER
-
-1. Criar rota de Clients.
-2. Consumir list endpoint.
-3. Criar filtro de tipo e documento conforme aprovado.
-4. Criar paginação.
-5. Criar form PF/PJ.
-6. Criar detail e delete confirmation.
-7. Tratar loading, empty, error e duplicate.
-8. Criar testes de componente.
-
-## ONDE TRABALHAR
-
-- `frontend/src/pages/Clients/`
-- `frontend/src/components/forms/`
-- `frontend/src/hooks/`
-- `frontend/src/validations/`
-
-## NÃO FAÇA
-
-- Não adicionar cadastro de crédito.
-- Não exibir documento em formato não aprovado.
-- Não esconder erros de duplicate.
-
-## REGRAS TÉCNICAS
-
-- ADMIN e OPERATOR têm acesso.
-- PF/PJ e documento seguem DEC-006.
-- Soft delete segue TASK-032.
-
-## CRITÉRIOS DE ACEITE
-
-- [ ] Lista e filtros funcionam.
-- [ ] PF/PJ alteram campos conforme decisão.
-- [ ] Duplicate/invalid são exibidos.
-- [ ] Estados de loading/empty/error existem.
-- [ ] Delete solicita confirmação.
-
-## TESTES OBRIGATÓRIOS
-
-- Renderização PF/PJ.
-- Submit válido/inválido.
-- Filtro/paginação.
-- Erro e empty state.
-
-## COMO VALIDAR
-
-```text
-npm run lint
-npm run build
-```
-
-## EVIDÊNCIAS
-
-- Testes RTL.
-- Captura de PF/PJ.
-- URL da rota.
-
-## DEFINITION OF DONE
-
-- [ ] Telas de Client prontas.
-- [ ] Estados cobertos.
-- [ ] Contrato da API consumida corretamente.
-
-## PRÓXIMA TASK
-
-TASK-035 — Testar Client Management.
-
-# TASK-035 — Testar Client Management
-
-STATUS: BLOCKED
-
-EPIC: EPIC-004
-
-FEATURE: FEAT-004.3
-
-SIZE: M
-
-DEPENDS ON: TASK-014, TASK-015, TASK-033, TASK-034
-
-## CONTEXTO
-
-Client Management precisa de cobertura de PF/PJ, documento, filtros, duplicidade, soft delete, RBAC e UI.
-
-## OBJETIVO
-
-Criar a suíte de testes backend e frontend da feature.
-
-## O QUE VOCÊ DEVE FAZER
-
-1. Testar validator de PF/PJ.
-2. Testar persistência e duplicate.
-3. Testar filtros/paginação.
-4. Testar delete com Order.
-5. Testar roles ADMIN/OPERATOR.
-6. Testar form e estados UI.
-7. Registrar resultados.
-
-## ONDE TRABALHAR
-
-- `backend/src/EnterpriseManagement.Tests/Clients/`
-- `frontend/src/pages/Clients/**/*.test.*`
-
-## NÃO FAÇA
-
-- Não testar somente status HTTP.
-- Não usar banco de produção.
-- Não ocultar delete behavior.
-
-## REGRAS TÉCNICAS
-
-- Regras de documento vêm de DEC-006.
-- Pedido relacionado deve ser preservado conforme DEC-005.
-
-## CRITÉRIOS DE ACEITE
-
-- [ ] Happy path PF/PJ coberto.
-- [ ] Invalid/duplicate/not found cobertos.
-- [ ] Soft delete e relação com Order cobertos.
-- [ ] Roles e estados UI cobertos.
-
-## TESTES OBRIGATÓRIOS
-
-- Unitários de validator.
-- Integração de API.
-- RTL de lista/form.
-- E2E de Clients quando disponível.
-
-## COMO VALIDAR
-
-```text
-dotnet test EnterpriseManagement.slnx
-npm test
-```
-
-## EVIDÊNCIAS
-
-- Relatório de testes.
-- Matriz de cenários.
-- Evidência de persistência.
-
-## DEFINITION OF DONE
-
-- [ ] Client Management testada.
-- [ ] Evidência registrada.
-- [ ] Regressões detectadas.
-
-## PRÓXIMA TASK
-
-TASK-036 — Criar DTOs e validação de Product.
-
-# TASK-036 — Criar DTOs e validação de Product
-
-STATUS: BLOCKED
-
-EPIC: EPIC-005
-
-FEATURE: FEAT-005.1
-
-SIZE: S
-
-DEPENDS ON: TASK-004, TASK-008, DEC-003, DEC-007
-
-## CONTEXTO
-
-Product possui Name, Description e Price, sem estoque. Precisão e moeda estão na DEC-007, e os campos obrigatórios na DEC-003. A unicidade do nome não foi definida: perguntar antes de criar essa regra.
-
-## OBJETIVO
-
-Criar DTOs e validações do catálogo sem introduzir estoque.
-
-## O QUE VOCÊ DEVE FAZER
-
-1. Criar DTOs de create/update/read/list.
-2. Validar Name e Description conforme DEC-003.
-3. Validar Price conforme DEC-007.
-4. Definir resposta sem estoque.
-5. Criar testes de validator.
-
-## ONDE TRABALHAR
-
-- `backend/src/EnterpriseManagement.Application/Products/`
-- Testes
-
-## NÃO FAÇA
-
-- Não criar Stock, Quantity ou SKU.
-- Não inventar moeda/rounding.
-- Não implementar endpoint.
-
-## REGRAS TÉCNICAS
-
-- Produtos não têm estoque no MVP.
-- Price segue a decisão DEC-007.
-
-## CRITÉRIOS DE ACEITE
-
-- [ ] DTOs cobrem os campos definidos.
-- [ ] Price inválido é rejeitado.
-- [ ] Nenhum campo de estoque é criado.
-- [ ] Testes unitários passam.
-
-## TESTES OBRIGATÓRIOS
-
-- Produto válido.
-- Price inválido.
-- Name/Description inválidos.
-- Resposta sem estoque.
-
-## COMO VALIDAR
-
-```text
-dotnet build EnterpriseManagement.slnx
-dotnet test EnterpriseManagement.slnx
-```
-
-## EVIDÊNCIAS
-
-- DTOs.
-- Testes.
-- DEC-007 aplicada.
-
-## DEFINITION OF DONE
-
-- [ ] Contrato Product aprovado.
-- [ ] Validação testada.
-- [ ] Estoque permanece fora do escopo.
-
-## PRÓXIMA TASK
-
-TASK-037 — Implementar service de Product.
-
-# TASK-037 — Implementar service de Product
-
-STATUS: BLOCKED
-
-EPIC: EPIC-005
-
-FEATURE: FEAT-005.1
-
-SIZE: M
-
-DEPENDS ON: TASK-010, TASK-036, DEC-002, DEC-004, DEC-005, DEC-007
-
-## CONTEXTO
-
-Products serão referenciados por OrderItems. O que acontece com produto deletado que possui histórico é DEC-005.
-
-## OBJETIVO
-
-Implementar CRUD e consultas de Product com preço e soft delete aprovados.
-
-## O QUE VOCÊ DEVE FAZER
-
-1. Implementar create/update/get/list.
-2. Aplicar paginação e filtros de DEC-002.
-3. Persistir Price com precisão aprovada.
-4. Aplicar soft delete.
-5. Respeitar delete behavior com OrderItem.
-6. Criar testes de integração.
-
-## ONDE TRABALHAR
-
-- `backend/src/EnterpriseManagement.Application/Products/`
-- `backend/src/EnterpriseManagement.Infrastructure/Persistence/Products/`
-- Testes
-
-## NÃO FAÇA
-
-- Não implementar estoque.
-- Não apagar OrderItem por cascade não aprovado.
-- Não implementar UI.
-
-## REGRAS TÉCNICAS
-
-- Produto não possui estoque no MVP.
-- Delete behavior e soft delete são decisões explícitas.
-
-## CRITÉRIOS DE ACEITE
-
-- [ ] CRUD persiste campos válidos.
-- [ ] Filtros/paginação seguem contrato.
-- [ ] Preço mantém precisão aprovada.
-- [ ] Produto com OrderItem não viola delete behavior.
-
-## TESTES OBRIGATÓRIOS
-
-- CRUD.
-- Filtro/paginação.
-- Preço inválido.
-- Produto referenciado e delete.
-
-## COMO VALIDAR
-
-```text
-dotnet build EnterpriseManagement.slnx
-dotnet test EnterpriseManagement.slnx
-```
-
-## EVIDÊNCIAS
-
-- Testes.
-- Query de preço.
-- ADR de delete behavior.
-
-## DEFINITION OF DONE
-
-- [ ] Service Product testado.
-- [ ] Relação com OrderItem preservada.
-- [ ] Estoque não implementado.
-
-## PRÓXIMA TASK
-
-TASK-038 — Expor CRUD de Products.
-
-# TASK-038 — Expor CRUD de Products
-
-STATUS: BLOCKED
-
-EPIC: EPIC-005
-
-FEATURE: FEAT-005.1
-
-SIZE: M
-
-DEPENDS ON: TASK-022, TASK-036, TASK-037
-
-## CONTEXTO
-
-As cinco rotas de Products devem estar disponíveis para ADMIN e OPERATOR, sem qualquer rota de estoque.
-
-## OBJETIVO
-
-Expor list, detail, create, update e delete de Product com RBAC e OpenAPI.
-
-## O QUE VOCÊ DEVE FAZER
-
-1. Implementar os cinco endpoints especificados.
-2. Aplicar policies de role.
-3. Usar DTOs e service da feature.
-4. Mapear erros conforme TASK-004.
-5. Documentar schemas no OpenAPI.
-6. Criar testes de integração.
-
-## ONDE TRABALHAR
-
-- `backend/src/EnterpriseManagement.Api/Products/`
-- `Application/Products/`
-- Testes
-
-## NÃO FAÇA
-
-- Não criar endpoint de estoque.
-- Não permitir roles não autorizados.
-- Não alterar delete behavior no endpoint.
-
-## REGRAS TÉCNICAS
-
-- ADMIN e OPERATOR têm acesso.
-- Estoque não faz parte do contrato.
-- Preço segue DEC-007.
-
-## CRITÉRIOS DE ACEITE
-
-- [ ] Cinco endpoints funcionam.
-- [ ] Ambos os roles acessam.
-- [ ] Validação/preço são aplicados.
-- [ ] Soft delete é respeitado.
-- [ ] OpenAPI atualizado.
-
-## TESTES OBRIGATÓRIOS
-
-- CRUD.
-- Roles.
-- Invalid/duplicate/not found.
-- Delete com OrderItem.
-
-## COMO VALIDAR
-
-```text
-dotnet build EnterpriseManagement.slnx
-dotnet test EnterpriseManagement.slnx
-```
-
-## EVIDÊNCIAS
-
-- Testes por endpoint.
-- OpenAPI.
-- Requests sanitizadas.
-
-## DEFINITION OF DONE
-
-- [ ] CRUD de Product exposto.
-- [ ] RBAC aplicado.
-- [ ] Contrato documentado.
-
-## PRÓXIMA TASK
-
-TASK-039 — Criar telas de Product Management.
-
-# TASK-039 — Criar telas de Product Management
-
-STATUS: BLOCKED
-
-EPIC: EPIC-005
-
-FEATURE: FEAT-005.2
-
-SIZE: M
-
-DEPENDS ON: TASK-013, TASK-038, DEC-018
-
-## CONTEXTO
-
-ADMIN e OPERATOR precisam manter o catálogo sem estoque. Paths e estados de UI são DEC-018.
-
-## OBJETIVO
-
-Criar listagem, filtros, formulário, detalhe e exclusão lógica de Product.
-
-## O QUE VOCÊ DEVE FAZER
-
-1. Criar rota de Products.
-2. Consumir list endpoint.
-3. Criar filtro/paginação aprovados.
-4. Criar form com Name, Description e Price.
-5. Criar detail e delete confirmation.
-6. Exibir loading, empty e error.
-7. Criar testes de componente.
-
-## ONDE TRABALHAR
-
-- `frontend/src/pages/Products/`
-- `frontend/src/components/forms/`
-- `frontend/src/hooks/`
-- `frontend/src/validations/`
-
-## NÃO FAÇA
-
-- Não criar tela de estoque.
-- Não calcular preço no cliente como fonte final.
-- Não esconder erros de validação.
-
-## REGRAS TÉCNICAS
-
-- Product não tem estoque no MVP.
-- ADMIN e OPERATOR têm acesso.
-
-## CRITÉRIOS DE ACEITE
-
-- [ ] Lista e filtros funcionam.
-- [ ] Form envia campos válidos.
-- [ ] Preço inválido é exibido.
-- [ ] Delete usa confirmação e soft delete.
-- [ ] Estados de UI são testados.
-
-## TESTES OBRIGATÓRIOS
-
-- Lista/filtro/paginação.
-- Form create/edit.
-- Detail/delete.
-- Loading/empty/error.
-
-## COMO VALIDAR
-
-```text
-npm run lint
-npm run build
-```
-
-## EVIDÊNCIAS
-
-- Testes RTL.
-- Captura do catálogo/formulário.
-- URL da rota.
-
-## DEFINITION OF DONE
-
-- [ ] Telas de Product prontas.
-- [ ] Estoque não aparece.
-- [ ] Estados cobertos.
-
-## PRÓXIMA TASK
-
-TASK-040 — Testar Product Management.
-
-# TASK-040 — Testar Product Management
-
-STATUS: BLOCKED
-
-EPIC: EPIC-005
-
-FEATURE: FEAT-005.3
-
-SIZE: M
-
-DEPENDS ON: TASK-014, TASK-015, TASK-038, TASK-039
-
-## CONTEXTO
-
-Product Management precisa provar que o CRUD respeita preço, RBAC, delete behavior e a exclusão de estoque.
-
-## OBJETIVO
-
-Cobrir a feature em testes backend e frontend.
-
-## O QUE VOCÊ DEVE FAZER
-
-1. Testar validator e preço.
-2. Testar CRUD e filtros.
-3. Testar roles.
-4. Testar produto referenciado por OrderItem.
-5. Testar UI e estados.
-6. Registrar evidências.
-
-## ONDE TRABALHAR
-
-- `backend/src/EnterpriseManagement.Tests/Products/`
-- `frontend/src/pages/Products/**/*.test.*`
-
-## NÃO FAÇA
-
-- Não testar estoque que não existe.
-- Não considerar build como cobertura.
-- Não usar produção.
-
-## REGRAS TÉCNICAS
-
-- Estoque está fora do MVP.
-- Preço e delete behavior são decisões.
-
-## CRITÉRIOS DE ACEITE
-
-- [ ] Happy path e erros cobertos.
-- [ ] RBAC coberto.
-- [ ] Relação com OrderItem coberta.
-- [ ] UI states cobertos.
-
-## TESTES OBRIGATÓRIOS
-
-- Unitários de validator.
-- Integração de API.
-- RTL de catálogo/form.
-- E2E de Products quando disponível.
-
-## COMO VALIDAR
-
-```text
-dotnet test EnterpriseManagement.slnx
-npm test
-```
-
-## EVIDÊNCIAS
-
-- Relatório de testes.
-- Requests sanitizadas.
-- Evidência de que não há estoque.
-
-## DEFINITION OF DONE
-
-- [ ] Product Management testada.
-- [ ] Evidência registrada.
-- [ ] Escopo sem estoque respeitado.
-
-## PRÓXIMA TASK
-
-TASK-041 — Definir contratos e regras de Order.
-
-# TASK-041 — Definir contratos e regras de Order
-
-STATUS: BLOCKED
-
-EPIC: EPIC-006
-
-FEATURE: FEAT-006.1
-
-SIZE: M
-
-DEPENDS ON: TASK-001, TASK-009, DEC-003, DEC-007, DEC-008, DEC-009
-
-## CONTEXTO
-
-A especificação define Order, OrderItem, TotalAmount, UnitPrice, TotalPrice e os status Pendente, Concluído e Cancelado. Cálculo e precisão estão na DEC-007, transições e edição na DEC-008, e quantidade e preço copiado na DEC-009.
-
-## OBJETIVO
-
-Fechar o contrato de Order conforme as decisões aprovadas, antes da implementação do service.
-
-## O QUE VOCÊ DEVE FAZER
-
-1. Criar DTOs de create, update, detail e list.
-2. Aplicar status e transições da DEC-008.
-3. Validar quantidade, Product e Client conforme DEC-009.
-4. Representar UnitPrice, TotalPrice e TotalAmount conforme DEC-007 e DEC-009.
-5. Criar testes de contrato/validator.
-
-## ONDE TRABALHAR
-
-- `backend/src/EnterpriseManagement.Application/Orders/Contracts/`
-- `docs/decisions/`
-- Testes de contrato
-
-## NÃO FAÇA
-
-- Não implementar persistência nesta task.
-- Não adicionar status além dos três confirmados.
-- Não inventar precisão, transições ou snapshot.
-
-## REGRAS TÉCNICAS
-
-- Status confirmados: Pendente, Concluído e Cancelado.
-- Estoque não participa do pedido.
-- Total e preço devem ter regra explícita.
-
-## CRITÉRIOS DE ACEITE
-
-- [ ] DTOs cobrem todos os campos definidos.
-- [ ] Status permitidos estão documentados.
-- [ ] Transições inválidas estão definidas.
-- [ ] Cálculo de total segue a DEC-007.
-- [ ] Testes de contrato existem.
-
-## TESTES OBRIGATÓRIOS
-
-- Payload válido.
-- Payload inválido.
-- Status não permitido.
-- Quantidade/preço conforme decisão.
-
-## COMO VALIDAR
-
-```text
-dotnet build EnterpriseManagement.slnx
-dotnet test EnterpriseManagement.slnx
-```
-
-## EVIDÊNCIAS
-
-- Contrato.
-- ADRs DEC-007/008/009.
-- Testes de validator.
-
-## DEFINITION OF DONE
-
-- [ ] Contrato de Order segue as decisões aprovadas.
-- [ ] Regras de status/total documentadas.
-- [ ] Nenhuma lacuna escondida.
-
-## PRÓXIMA TASK
-
-TASK-042 — Implementar consultas de Order.
-
-# TASK-042 — Implementar consultas de Order
-
-STATUS: BLOCKED
-
-EPIC: EPIC-006
-
-FEATURE: FEAT-006.1
-
-SIZE: M
-
-DEPENDS ON: TASK-010, TASK-041, DEC-002, DEC-005
-
-## CONTEXTO
-
-Order possui relação com Client e OrderItems. As consultas precisam de paginação, filtros e relacionamentos, mas o delete behavior com Client/Product é DEC-005.
-
-## OBJETIVO
-
-Implementar services de listagem e detalhe de Order sem criar regras de escrita.
-
-## O QUE VOCÊ DEVE FAZER
-
-1. Implementar list com paginação/filtros aprovados.
-2. Implementar detail com OrderItems e relacionamentos necessários.
-3. Mapear para DTOs.
-4. Respeitar soft delete e filtros de entidades relacionadas.
-5. Implementar not found no contrato.
-6. Criar testes de integração.
-
-## ONDE TRABALHAR
-
-- `backend/src/EnterpriseManagement.Application/Orders/`
-- `backend/src/EnterpriseManagement.Infrastructure/Persistence/Orders/`
-- Testes
-
-## NÃO FAÇA
-
-- Não criar Order.
-- Não alterar status.
-- Não apagar Client/Product.
-- Não inventar filtros.
-
-## REGRAS TÉCNICAS
-
-- Order referencia Client e possui OrderItems.
-- OrderItem referencia Product.
-- Paginação/filtros seguem DEC-002.
-
-## CRITÉRIOS DE ACEITE
-
-- [ ] Listagem retorna página e metadados aprovados.
-- [ ] Detail inclui itens conforme contrato.
-- [ ] Filtros funcionam.
-- [ ] ID inexistente é tratado.
-- [ ] Relacionamentos não são corrompidos.
-
-## TESTES OBRIGATÓRIOS
-
-- Lista vazia/página/filtro.
-- Detail com e sem itens.
-- ID inexistente.
-- Cliente/Product deletado conforme decisão.
-
-## COMO VALIDAR
-
-```text
-dotnet build EnterpriseManagement.slnx
-dotnet test EnterpriseManagement.slnx
-```
-
-## EVIDÊNCIAS
-
-- Testes de integração.
-- Queries de banco.
-- Contrato de paginação.
-
-## DEFINITION OF DONE
-
-- [ ] Consultas de Order testadas.
-- [ ] Relacionamentos preservados.
-- [ ] Sem escrita implementada.
-
-## PRÓXIMA TASK
-
-TASK-043 — Implementar criação transacional e total.
-
-# TASK-043 — Implementar criação transacional e total
-
-STATUS: BLOCKED
-
-EPIC: EPIC-006
-
-FEATURE: FEAT-006.1
-
-SIZE: M
-
-DEPENDS ON: TASK-041, TASK-042, DEC-007, DEC-009
-
-## CONTEXTO
-
-Order e OrderItem precisam ser persistidos de forma consistente. A fórmula está na DEC-007. Quantidade, preço copiado e transação estão na DEC-009. O tratamento de reenvio do mesmo pedido não foi definido: perguntar se fará parte do MVP.
-
-## OBJETIVO
-
-Implementar a criação de pedido e itens usando a regra de total aprovada, sem persistência parcial.
-
-## O QUE VOCÊ DEVE FAZER
-
-1. Validar Client, Product, Quantity e itens.
-2. Resolver UnitPrice conforme DEC-009.
-3. Calcular TotalPrice e TotalAmount conforme DEC-007.
-4. Persistir Order e OrderItems na transação aprovada.
-5. Implementar rollback em erro.
-6. Impedir o mesmo Product repetido no pedido (DEC-009).
-7. Criar testes de sucesso, rollback e valores.
-
-## ONDE TRABALHAR
-
-- `backend/src/EnterpriseManagement.Application/Orders/CreateOrder/`
-- `backend/src/EnterpriseManagement.Infrastructure/Persistence/Orders/`
-- Testes de integração
-
-## NÃO FAÇA
-
-- Não inventar fórmula de total.
-- Não calcular no frontend como autoridade.
-- Não criar estoque ou pagamento.
-- Não persistir pedido parcial.
-
-## REGRAS TÉCNICAS
-
-- `TotalAmount` e valores de item pertencem ao Order.
-- Relação Client/Product é obrigatória.
-- Transação é implementação técnica e deve ser justificada pela decisão DEC-009.
-
-## CRITÉRIOS DE ACEITE
-
-- [ ] Pedido e itens são persistidos conforme decisão.
-- [ ] Total corresponde à fórmula aprovada.
-- [ ] Falha não deixa registro parcial.
-- [ ] Quantidade e preço inválidos são rejeitados.
-- [ ] Testes de rollback existem.
-
-## TESTES OBRIGATÓRIOS
-
-- Happy path.
-- Produto/Client inexistente.
-- Quantidade inválida.
-- Erro no segundo item.
-- Precisão/arredondamento.
-- Mesmo Product repetido no pedido.
-
-## COMO VALIDAR
-
-```text
-dotnet build EnterpriseManagement.slnx
-dotnet test EnterpriseManagement.slnx
-```
-
-## EVIDÊNCIAS
-
-- Testes transacionais.
-- Valores persistidos.
-- ADR de total/atomicidade.
-
-## DEFINITION OF DONE
-
-- [ ] Criação de Order testada.
-- [ ] Total e rollback comprovados.
-- [ ] Regra aprovada.
-
-## PRÓXIMA TASK
-
-TASK-044 — Implementar transições de status.
-
-# TASK-044 — Implementar transições de status
-
-STATUS: BLOCKED
-
-EPIC: EPIC-006
-
-FEATURE: FEAT-006.1
-
-SIZE: M
-
-DEPENDS ON: TASK-041, TASK-042, DEC-008
-
-## CONTEXTO
-
-As transições estão na DEC-008: só Pendente muda de status, e Concluído e Cancelado são finais.
-
-## OBJETIVO
-
-Aplicar uma matriz de transições explícita e impedir alterações inválidas.
-
-## O QUE VOCÊ DEVE FAZER
-
-1. Seguir a matriz de transições da DEC-008.
-2. Implementar regra no Domain/Application.
-3. Validar status atual e novo status.
-4. Persistir somente transições permitidas.
-5. Respeitar concorrência aprovada.
-6. Criar testes de todas as combinações.
-
-## ONDE TRABALHAR
-
-- `backend/src/EnterpriseManagement.Domain/Orders/`
-- `backend/src/EnterpriseManagement.Application/Orders/ChangeStatus/`
-- Testes
-
-## NÃO FAÇA
-
-- Não adicionar status.
-- Não permitir mudança arbitrária.
-- Não implementar endpoint nesta task.
-- Não inventar transições.
-
-## REGRAS TÉCNICAS
-
-- Status válidos são Pendente, Concluído e Cancelado.
-- Transições são DEC-008.
-- OPERATOR e ADMIN podem acessar a área, conforme matrix.
-
-## CRITÉRIOS DE ACEITE
-
-- [ ] Transições permitidas são persistidas.
-- [ ] Transições proibidas falham sem alteração.
-- [ ] Pedido inexistente é tratado.
-- [ ] Concorrência não sobrescreve estado indevidamente.
-
-## TESTES OBRIGATÓRIOS
-
-- Matriz completa de status.
-- Repetição da mesma transição.
-- Transição inválida.
-- Not found.
-- Roles.
-
-## COMO VALIDAR
-
-```text
-dotnet build EnterpriseManagement.slnx
-dotnet test EnterpriseManagement.slnx
-```
-
-## EVIDÊNCIAS
-
-- Matriz de transições.
-- Testes de persistência.
-- ADR DEC-008.
-
-## DEFINITION OF DONE
-
-- [ ] Regra de status implementada.
-- [ ] Matriz testada.
-- [ ] Nenhum status inventado.
-
-## PRÓXIMA TASK
-
-TASK-045 — Expor APIs de Orders.
-
-# TASK-045 — Expor APIs de Orders
-
-STATUS: BLOCKED
-
-EPIC: EPIC-006
-
-FEATURE: FEAT-006.2
-
-SIZE: M
-
-DEPENDS ON: TASK-022, TASK-041, TASK-042, TASK-043, TASK-044, DEC-001, DEC-002
-
-## CONTEXTO
-
-A especificação define cinco rotas de Order e não define DELETE. Os endpoints devem usar os services de consulta, criação e status.
-
-## OBJETIVO
-
-Implementar list, detail, create, update e PATCH status com RBAC e OpenAPI.
-
-## O QUE VOCÊ DEVE FAZER
-
-1. Implementar `GET /api/orders`.
-2. Implementar `GET /api/orders/{id}`.
-3. Implementar `POST /api/orders`.
-4. Implementar `PUT /api/orders/{id}` conforme semântica aprovada.
-5. Implementar `PATCH /api/orders/{id}/status`.
-6. Aplicar policies ADMIN/OPERATOR.
-7. Adicionar OpenAPI e testes.
-
-## ONDE TRABALHAR
-
-- `backend/src/EnterpriseManagement.Api/Orders/`
-- `Application/Orders/`
-- Testes de integração
-
-## NÃO FAÇA
-
-- Não criar DELETE de Order.
-- Não permitir status fora da matriz.
-- Não calcular total no endpoint.
-- Não adicionar rota extra.
-
-## REGRAS TÉCNICAS
-
-- ADMIN e OPERATOR têm acesso a Orders.
-- Status e total seguem DEC-007/008/009.
-- Erros e paginação seguem TASK-004.
-
-## CRITÉRIOS DE ACEITE
-
-- [ ] Cinco endpoints funcionam.
-- [ ] Roles são aplicados.
-- [ ] Criação e status usam services transacionais.
-- [ ] Update não viola estado.
-- [ ] OpenAPI está completo.
-
-## TESTES OBRIGATÓRIOS
-
-- List/detail/create/update/PATCH.
-- Unauthorized/forbidden.
-- Not found/invalid state.
-- Rollback e total.
-- Filtros/paginação.
-
-## COMO VALIDAR
-
-```text
-dotnet build EnterpriseManagement.slnx
-dotnet test EnterpriseManagement.slnx
-```
-
-## EVIDÊNCIAS
-
-- Testes por rota.
-- OpenAPI.
-- Requests/respostas sanitizadas.
-
-## DEFINITION OF DONE
-
-- [ ] APIs de Order implementadas.
-- [ ] RBAC testado.
-- [ ] Contrato documentado.
-
-## PRÓXIMA TASK
-
-TASK-046 — Criar telas de Order Management.
-
-# TASK-046 — Criar telas de Order Management
-
-STATUS: BLOCKED
-
-EPIC: EPIC-006
-
-FEATURE: FEAT-006.3
-
-SIZE: M
-
-DEPENDS ON: TASK-013, TASK-045, DEC-018
-
-## CONTEXTO
-
-ADMIN e OPERATOR precisam consultar e manipular pedidos. A UI deve enviar dados permitidos e não substituir o cálculo do backend.
-
-## OBJETIVO
-
-Criar lista, detalhe, criação e mudança de status de Order.
-
-## O QUE VOCÊ DEVE FAZER
-
-1. Criar rota de Orders.
-2. Consumir list/detail.
-3. Criar filtros/paginação aprovados.
-4. Criar form de Client e itens.
-5. Exibir total retornado pelo backend.
-6. Criar ação PATCH de status.
-7. Tratar loading, empty, error e transição inválida.
-8. Criar testes de componente.
-
-## ONDE TRABALHAR
-
-- `frontend/src/pages/Orders/`
-- `frontend/src/components/orders/`
-- `frontend/src/hooks/`
-- `frontend/src/validations/`
-
-## NÃO FAÇA
-
-- Não criar DELETE de Order.
-- Não calcular total autoritativo no cliente.
-- Não inventar transições.
-- Não esconder erro de rollback.
-
-## REGRAS TÉCNICAS
-
-- ADMIN e OPERATOR têm acesso.
-- Status e total vêm do backend.
-- Rotas seguem DEC-018.
-
-## CRITÉRIOS DE ACEITE
-
-- [ ] Lista e detail exibem dados do contrato.
-- [ ] Form valida itens e cliente.
-- [ ] Total exibido não substitui backend.
-- [ ] Status inválido não é tratado como sucesso.
-- [ ] Estados de UI são testados.
-
-## TESTES OBRIGATÓRIOS
-
-- Lista/filtro/paginação.
-- Criação válida/inválida.
-- Detalhe.
-- Status permitido e proibido.
-- Erro de API/rollback.
-
-## COMO VALIDAR
-
-```text
-npm run lint
-npm run build
-```
-
-## EVIDÊNCIAS
-
-- Testes RTL.
-- Capturas dos fluxos.
-- URL da rota.
-
-## DEFINITION OF DONE
-
-- [ ] Telas de Order prontas.
-- [ ] Backend é autoridade.
-- [ ] Estados cobertos.
-
-## PRÓXIMA TASK
-
-TASK-047 — Testar Order Management.
-
-# TASK-047 — Testar Order Management
-
-STATUS: BLOCKED
-
-EPIC: EPIC-006
-
-FEATURE: FEAT-006.4
-
-SIZE: L
-
-DEPENDS ON: TASK-014, TASK-015, TASK-043, TASK-044, TASK-045, TASK-046
-
-## CONTEXTO
-
-Order é o fluxo com maior risco de consistência: itens, total, transação, status, concorrência e UI precisam ser validados em conjunto.
-
-## OBJETIVO
-
-Cobrir Order Management de ponta a ponta nas camadas relevantes.
-
-## O QUE VOCÊ DEVE FAZER
-
-1. Testar contratos e cálculos.
-2. Testar create transacional e rollback.
-3. Testar todos os status e transições.
-4. Testar list/detail/filtros.
-5. Testar roles e not found.
-6. Testar concorrência.
-7. Testar UI e E2E.
-
-## ONDE TRABALHAR
-
-- `backend/src/EnterpriseManagement.Tests/Orders/`
-- `frontend/src/pages/Orders/**/*.test.*`
-- `frontend/e2e/orders` após TASK-015
-
-## NÃO FAÇA
-
-- Não testar apenas status HTTP.
-- Não aceitar snapshot de teste como única evidência.
-- Não usar dados de produção.
-- Não testar regras não aprovadas.
-
-## REGRAS TÉCNICAS
-
-- Atomicidade e total seguem DEC-007/009.
-- Transições seguem DEC-008.
-- ADMIN/OPERATOR têm acesso.
-
-## CRITÉRIOS DE ACEITE
-
-- [ ] Happy path grava Order e itens.
-- [ ] Falha no meio causa rollback.
-- [ ] Total e UnitPrice/TotalPrice estão corretos.
-- [ ] Matriz de status está coberta.
-- [ ] Concorrência e roles estão cobertos.
-- [ ] UI e E2E relevantes têm evidência.
-
-## TESTES OBRIGATÓRIOS
-
-- Unitários de status/total.
-- Integração de cada endpoint.
-- RTL de lista/form/status.
-- E2E do fluxo Order.
-
-## COMO VALIDAR
-
-```text
-dotnet test EnterpriseManagement.slnx
-npm test
-npx playwright test
-```
-
-## EVIDÊNCIAS
-
-- Relatório backend/frontend/E2E.
-- Requests sanitizadas.
-- Valores de banco.
-- Traces/screenshots de falha, quando existirem.
-
-## DEFINITION OF DONE
-
-- [ ] Order Management testada.
-- [ ] Rollback e transições comprovados.
-- [ ] Evidência completa.
-
-## PRÓXIMA TASK
-
-TASK-048 — Definir métricas do Dashboard.
-
-# TASK-048 — Definir métricas do Dashboard
-
-STATUS: READY
-
-EPIC: EPIC-007
-
-FEATURE: FEAT-007.1
-
-SIZE: S
-
-DEPENDS ON: TASK-001, DEC-007, DEC-017
-
-## CONTEXTO
-
-Os sete cards, a ausência de período e os estados que entram nos cálculos estão na DEC-017.
-
-## OBJETIVO
-
-Transformar os cards da DEC-017 em contrato e fixtures antes da query.
-
-## O QUE VOCÊ DEVE FAZER
-
-1. Detalhar fórmula e fonte de cada card da DEC-017.
-2. Usar todos os pedidos, sem filtro de período.
-3. Contar na receita só pedidos Concluído.
-4. Usar a precisão da DEC-007.
-5. Definir resposta e estado vazio.
-6. Criar fixtures de cálculo.
-
-## ONDE TRABALHAR
-
-- `docs/decisions/`
-- Contratos de Application/Dashboard
-- Testes de fixtures
-
-## NÃO FAÇA
-
-- Não criar gráficos ou BI.
-- Não inventar cards.
-- Não implementar a query nesta task.
-- Não misturar métrica não confirmada.
-
-## REGRAS TÉCNICAS
-
-- Dashboard é apenas indicador no MVP.
-- ADMIN e OPERATOR podem acessar.
-- Valores monetários seguem DEC-007.
-
-## CRITÉRIOS DE ACEITE
-
-- [ ] Cada card possui definição aprovada.
-- [ ] Cálculo é reproduzível em fixture.
-- [ ] Estados que entram no cálculo estão explícitos.
-- [ ] Response e empty state documentados.
-
-## TESTES OBRIGATÓRIOS
-
-- Teste de fórmula de cada card.
-- Teste de estado vazio.
-
-## COMO VALIDAR
-
-```text
-dotnet test EnterpriseManagement.slnx
-```
-
-## EVIDÊNCIAS
-
-- ADR DEC-017.
-- Tabela de métricas.
-- Fixtures de teste.
-
-## DEFINITION OF DONE
-
-- [ ] Métricas aprovadas.
-- [ ] Cálculos definidos.
-- [ ] Nenhum card inventado.
-
-## PRÓXIMA TASK
-
-TASK-049 — Implementar query e endpoint do Dashboard.
-
-# TASK-049 — Implementar query e endpoint do Dashboard
-
-STATUS: BLOCKED
-
-EPIC: EPIC-007
-
-FEATURE: FEAT-007.1
-
-SIZE: M
-
-DEPENDS ON: TASK-022, TASK-042, TASK-048
-
-## CONTEXTO
-
-O endpoint `GET /api/dashboard` está definido, e os cards estão na DEC-017. A query precisa respeitar os dados e o RBAC.
-
-## OBJETIVO
-
-Implementar a query de indicadores e o endpoint protegido.
-
-## O QUE VOCÊ DEVE FAZER
-
-1. Criar DTO de response conforme DEC-017.
-2. Implementar agregações aprovadas.
-3. Considerar todos os pedidos, sem filtro de período.
-4. Respeitar soft delete.
-5. Expor endpoint para ADMIN/OPERATOR.
-6. Tratar banco vazio e erros.
-7. Criar testes de integração.
-
-## ONDE TRABALHAR
-
-- `backend/src/EnterpriseManagement.Application/Dashboard/`
-- `backend/src/EnterpriseManagement.Infrastructure/Queries/`
-- `backend/src/EnterpriseManagement.Api/Dashboard/`
-- Testes
-
-## NÃO FAÇA
-
-- Não criar escrita no dashboard.
-- Não adicionar gráficos.
-- Não inventar métrica.
-- Não ignorar role.
-
-## REGRAS TÉCNICAS
-
-- ADMIN e OPERATOR têm acesso.
-- Valores seguem DEC-007.
-- Cards seguem DEC-017.
-
-## CRITÉRIOS DE ACEITE
-
-- [ ] Cards retornados correspondem à decisão.
-- [ ] Valores batem com fixtures.
-- [ ] Banco vazio retorna empty state.
-- [ ] Anônimo/role indevido é rejeitado.
-- [ ] Endpoint documentado.
-
-## TESTES OBRIGATÓRIOS
-
-- Banco populado.
-- Banco vazio.
-- Período/filtro.
-- ADMIN/OPERATOR/anônimo.
-
-## COMO VALIDAR
-
-```text
-dotnet build EnterpriseManagement.slnx
-dotnet test EnterpriseManagement.slnx
-```
-
-## EVIDÊNCIAS
-
-- Testes de agregação.
-- Response sanitizada.
-- OpenAPI.
-
-## DEFINITION OF DONE
-
-- [ ] Endpoint Dashboard implementado.
-- [ ] Cálculos testados.
-- [ ] RBAC aplicado.
-
-## PRÓXIMA TASK
-
-TASK-050 — Criar tela de Dashboard.
-
-# TASK-050 — Criar tela de Dashboard
-
-STATUS: BLOCKED
-
-EPIC: EPIC-007
-
-FEATURE: FEAT-007.2
-
-SIZE: M
-
-DEPENDS ON: TASK-013, TASK-049, DEC-018
-
-## CONTEXTO
-
-Não existe página de Dashboard. O path e o layout são DEC-018, e os cards são DEC-017.
-
-## OBJETIVO
-
-Exibir os indicadores autorizados com estados de loading, vazio, erro e retry.
-
-## O QUE VOCÊ DEVE FAZER
-
-1. Criar rota protegida de Dashboard.
-2. Consumir `GET /api/dashboard`.
-3. Renderizar cards conforme mapping.
-4. Formatar números e moeda.
-5. Implementar loading, empty, error e retry.
-6. Impedir acesso de OPERATOR a Users.
-7. Criar testes de componente.
-
-## ONDE TRABALHAR
-
-- `frontend/src/pages/Dashboard/`
-- `frontend/src/components/dashboard/`
-- `frontend/src/hooks/`
-- `frontend/src/types/`
-
-## NÃO FAÇA
-
-- Não criar edição de dados.
-- Não adicionar gráfico avançado.
-- Não recalcular métricas no cliente.
-- Não acessar Users no menu do OPERATOR.
-
-## REGRAS TÉCNICAS
-
-- ADMIN e OPERATOR podem acessar.
-- Cards e cálculos vêm da API.
-- Estados de erro devem ser compreensíveis.
-
-## CRITÉRIOS DE ACEITE
-
-- [ ] Cards correspondem um a um ao response.
-- [ ] Loading/empty/error/retry existem.
-- [ ] Valores não são convertidos incorretamente.
-- [ ] Rota protegida e role menus corretos.
-- [ ] Testes cobrem estados.
-
-## TESTES OBRIGATÓRIOS
-
-- Cards com dados.
-- Loading.
-- Empty.
-- Error/retry.
-- Role/session.
-
-## COMO VALIDAR
-
-```text
-npm run lint
-npm run build
-```
-
-## EVIDÊNCIAS
-
-- Testes RTL.
-- Capturas dos estados.
-- URL da rota.
-
-## DEFINITION OF DONE
-
-- [ ] Dashboard funcional.
-- [ ] Estados testados.
-- [ ] Indicadores consistentes.
-
-## PRÓXIMA TASK
-
-TASK-051 — Testar Dashboard.
-
-# TASK-051 — Testar Dashboard
-
-STATUS: BLOCKED
-
-EPIC: EPIC-007
-
-FEATURE: FEAT-007.3
-
-SIZE: M
-
-DEPENDS ON: TASK-014, TASK-015, TASK-049, TASK-050
-
-## CONTEXTO
-
-Dashboard precisa de testes de cálculo, endpoint, autorização e estados de UI. Sem eles, cards podem divergir da fonte de dados.
-
-## OBJETIVO
-
-Cobrir a feature Dashboard em backend e frontend.
-
-## O QUE VOCÊ DEVE FAZER
-
-1. Testar fórmula de cada card.
-2. Testar período e filtros.
-3. Testar banco vazio.
-4. Testar roles.
-5. Testar cards e retry.
-6. Criar E2E quando a infraestrutura existir.
-7. Registrar resultados.
-
-## ONDE TRABALHAR
-
-- `backend/src/EnterpriseManagement.Tests/Dashboard/`
-- `frontend/src/pages/Dashboard/**/*.test.*`
-- `frontend/e2e/dashboard` após TASK-015
-
-## NÃO FAÇA
-
-- Não testar métricas não aprovadas.
-- Não considerar build como teste.
-- Não esconder divergência de cálculo.
-
-## REGRAS TÉCNICAS
-
-- Cards seguem DEC-017.
-- Valores seguem DEC-007.
-- ADMIN/OPERATOR têm acesso.
-
-## CRITÉRIOS DE ACEITE
-
-- [ ] Cada card tem teste de cálculo.
-- [ ] Empty/error/loading/retry cobertos.
-- [ ] Roles cobertos.
-- [ ] E2E ou limitação reportada.
-
-## TESTES OBRIGATÓRIOS
-
-- Integração de agregação.
-- RTL de cards.
-- E2E do Dashboard.
-
-## COMO VALIDAR
-
-```text
-dotnet test EnterpriseManagement.slnx
-npm test
-npx playwright test
-```
-
-## EVIDÊNCIAS
-
-- Relatório de testes.
-- Fixtures de cálculo.
-- Capturas/requests sanitizadas.
-
-## DEFINITION OF DONE
-
-- [ ] Dashboard testado.
-- [ ] Evidência registrada.
-- [ ] Divergências detectáveis.
-
-## PRÓXIMA TASK
-
-TASK-052 — Consolidar testes backend por camadas.
-
-# TASK-052 — Consolidar testes backend por camadas
-
-STATUS: BLOCKED
-
-EPIC: EPIC-008
-
-FEATURE: FEAT-008.1
-
-SIZE: M
-
-DEPENDS ON: TASK-014, TASK-025, TASK-030, TASK-035, TASK-040, TASK-047, TASK-051
-
-## CONTEXTO
-
-As features podem criar testes locais, mas o projeto ainda precisa de uma suíte backend consolidada e executável.
-
-## OBJETIVO
-
-Garantir que testes unitários e de integração cubram Domain, Application, Infrastructure e Api.
-
-## O QUE VOCÊ DEVE FAZER
-
-1. Revisar testes criados pelas features.
-2. Remover fixtures duplicadas ou inadequadas.
-3. Criar comandos de teste por camada, se necessário.
-4. Garantir isolamento do banco.
-5. Executar a suíte completa.
-6. Registrar resultado e limitações.
-
-## ONDE TRABALHAR
-
-- `backend/src/EnterpriseManagement.Tests/`
-- `backend/EnterpriseManagement.slnx`
-- Scripts de teste
-
-## NÃO FAÇA
-
-- Não transformar ausência de teste em PASS.
-- Não usar produção.
-- Não apagar dados.
-- Não inventar threshold de cobertura.
-
-## REGRAS TÉCNICAS
-
-- xUnit e integração são especificados.
-- Banco de teste é DEC-020.
-- Testes devem ser reproduzíveis.
-
-## CRITÉRIOS DE ACEITE
-
-- [ ] `dotnet test` executa todas as suites.
-- [ ] Testes de domínio/API/infraestrutura estão presentes.
-- [ ] Banco de teste é isolado.
-- [ ] Resultado e limitações são registrados.
-
-## TESTES OBRIGATÓRIOS
-
-- Suite completa do solution.
-- Teste de isolamento.
-- Testes de regressão das features.
-
-## COMO VALIDAR
-
-```text
-dotnet test EnterpriseManagement.slnx
-```
-
-## EVIDÊNCIAS
-
-- Relatório de testes.
-- Comando e versão do SDK.
-- Banco utilizado.
-
-## DEFINITION OF DONE
-
-- [ ] Suíte backend executável.
-- [ ] Isolamento garantido.
-- [ ] Evidência disponível.
-
-## PRÓXIMA TASK
-
-TASK-053 — Consolidar testes frontend.
-
-# TASK-053 — Consolidar testes frontend
-
-STATUS: BLOCKED
-
-EPIC: EPIC-008
-
-FEATURE: FEAT-008.2
-
-SIZE: M
-
-DEPENDS ON: TASK-015, TASK-023, TASK-029, TASK-034, TASK-039, TASK-046, TASK-050
-
-## CONTEXTO
-
-A base de Vitest e RTL vem da TASK-015. Esta tarefa reúne os testes das telas e dos fluxos.
-
-## OBJETIVO
-
-Cobrir services, hooks, forms, routes, estados e integração dos componentes do frontend.
-
-## O QUE VOCÊ DEVE FAZER
-
-1. Criar helpers de render e mocks.
-2. Testar API client e AuthContext.
-3. Testar Login e ProtectedRoute.
-4. Testar pages de Users, Clients, Products, Orders e Dashboard.
-5. Testar loading, empty, error e success.
-6. Executar lint, testes e build.
-7. Registrar relatório.
-
-## ONDE TRABALHAR
-
-- `frontend/src/**/*.test.*`
-- `frontend/vitest.config.*`
-- `frontend/package.json`
-
-## NÃO FAÇA
-
-- Não usar API real quando mock basta.
-- Não depender de timing inseguro.
-- Não considerar snapshot como única evidência.
-
-## REGRAS TÉCNICAS
-
-- Vitest e React Testing Library são especificações.
-- API mock deve seguir TASK-004.
-- Estados de loading/error são obrigatórios no backlog.
-
-## CRITÉRIOS DE ACEITE
-
-- [ ] `npm test` executa a suíte.
-- [ ] Auth e pages possuem testes relevantes.
-- [ ] Estados de UI estão cobertos.
-- [ ] Lint e build passam.
-
-## TESTES OBRIGATÓRIOS
-
-- API client.
-- AuthContext.
-- ProtectedRoute.
-- Cada página principal.
-- Estados de API.
-
-## COMO VALIDAR
-
-```text
-npm test
-npm run lint
-npm run build
-```
-
-## EVIDÊNCIAS
-
-- Relatório de testes.
-- Log de lint/build.
-- Lista de cenários.
-
-## DEFINITION OF DONE
-
-- [ ] Suíte frontend executável.
-- [ ] Comandos passam.
-- [ ] Evidência registrada.
-
-## PRÓXIMA TASK
-
-TASK-054 — Automatizar E2E dos seis fluxos.
-
-# TASK-054 — Automatizar E2E dos seis fluxos
-
-STATUS: BLOCKED
-
-EPIC: EPIC-008
-
-FEATURE: FEAT-008.3
-
-SIZE: L
-
-DEPENDS ON: TASK-015, TASK-025, TASK-030, TASK-035, TASK-040, TASK-047, TASK-051
-
-## CONTEXTO
-
-A especificação exige Playwright e seis fluxos E2E: Login, Users, Clients, Products, Orders e Dashboard. Nenhum cenário existe.
-
-## OBJETIVO
-
-Criar uma suíte E2E integrada, repetível e isolada para os seis fluxos.
-
-## O QUE VOCÊ DEVE FAZER
-
-1. Configurar webServer e banco de teste.
-2. Criar dados de teste seedados.
-3. Criar fluxo de Login válido/inválido.
-4. Criar fluxo de Users para ADMIN.
-5. Criar fluxo de Clients.
-6. Criar fluxo de Products.
-7. Criar fluxo de Orders.
-8. Criar fluxo de Dashboard.
-9. Configurar traces/screenshots em falhas.
-10. Executar a suíte.
-
-## ONDE TRABALHAR
-
-- `frontend/e2e/`
-- `frontend/playwright.config.*`
-- Scripts de seed/test environment
-
-## NÃO FAÇA
-
-- Não usar dados de produção.
-- Não criar cenários de negócio não especificados.
-- Não considerar teste manual como E2E.
-- Não esconder_flaky tests.
-
-## REGRAS TÉCNICAS
-
-- ADMIN acessa todas as áreas.
-- OPERATOR acessa Clients, Products, Orders e Dashboard.
-- Playwright é a ferramenta especificada.
-
-## CRITÉRIOS DE ACEITE
-
-- [ ] Os seis fluxos possuem cenário.
-- [ ] Happy path e erros relevantes são cobertos.
-- [ ] Dados são isolados.
-- [ ] `npx playwright test` executa ou tem limitação registrada.
-
-## TESTES OBRIGATÓRIOS
-
-- Login inválido.
-- Users forbidden para OPERATOR.
-- CRUD de Clients/Products.
-- Order create/status.
-- Dashboard carregado.
-
-## COMO VALIDAR
-
-```text
-npx playwright test
-```
-
-## EVIDÊNCIAS
-
-- HTML report.
-- Screenshots/traces.
-- Log de webServer/banco.
-- Resultado por fluxo.
-
-## DEFINITION OF DONE
-
-- [ ] Seis fluxos cobertos.
-- [ ] Ambiente reproduzível.
-- [ ] Falhas reportadas honestamente.
-
-## PRÓXIMA TASK
-
-TASK-055 — Executar hardening e auditoria.
-
-# TASK-055 — Executar hardening e auditoria
-
-STATUS: BLOCKED
-
-EPIC: EPIC-008
-
-FEATURE: FEAT-008.4
-
-SIZE: M
-
-DEPENDS ON: TASK-005, TASK-016, TASK-017, TASK-018, TASK-019, TASK-020, TASK-021, TASK-022, DEC-014, DEC-015, DEC-016, DEC-024
-
-## CONTEXTO
-
-A especificação exige BCrypt, JWT, HTTPS, CORS, rate limiting, headers, soft delete e validação. O assessment também encontrou vulnerabilidades de dependência.
-
-## OBJETIVO
-
-Verificar controles de segurança e dependências antes do release.
-
-## O QUE VOCÊ DEVE FAZER
-
-1. Auditar NuGet e npm.
-2. Tratar ou registrar decisão para cada finding alto.
-3. Testar HTTPS, CORS, headers e rate limit.
-4. Testar que secrets não aparecem em source, logs ou responses.
-5. Testar soft delete e exposição de dados sensíveis.
-6. Revisar error handling e logging.
-7. Produzir relatório de segurança.
-
-## ONDE TRABALHAR
-
-- Manifests e lockfiles
-- Configuração de Api/Infrastructure
-- Testes de segurança
-- `docs/security.md`
-
-## NÃO FAÇA
-
-- Não aplicar `audit fix` sem revisar impacto.
-- Não aceitar finding alto silenciosamente.
-- Não remover protection para fazer build passar.
-- Não registrar secrets em relatório.
-
-## REGRAS TÉCNICAS
-
-- Controles da especificação são obrigatórios.
-- Findings precisam de owner, status e impacto.
-- Ausência de scanner é NOT_EXECUTED.
-
-## CRITÉRIOS DE ACEITE
-
-- [ ] Auditorias executadas ou explicitamente bloqueadas.
-- [ ] Findings altos tratados/decididos.
-- [ ] Controles têm evidência.
-- [ ] Nenhum secret é exposto.
-- [ ] Relatório de segurança criado.
-
-## TESTES OBRIGATÓRIOS
-
-- CORS allow/deny.
-- Headers.
-- Rate limit.
-- JWT/refresh/authz.
-- Error response e logs.
-
-## COMO VALIDAR
-
-```text
-dotnet list EnterpriseManagement.slnx package --vulnerable --include-transitive
-npm audit --audit-level=high
-dotnet test EnterpriseManagement.slnx
-npm test
-npm run lint
-npm run build
-```
-
-## EVIDÊNCIAS
-
-- Relatórios de auditoria.
-- Testes de headers/CORS/auth.
-- Requests/responses sanitizados.
-- Registro de findings.
-
-## DEFINITION OF DONE
-
-- [ ] Auditoria concluída.
-- [ ] Findings tratados.
-- [ ] Segurança validada.
-
-## PRÓXIMA TASK
-
-TASK-056 — Atualizar README e setup.
-
-# TASK-056 — Atualizar README e setup
-
-STATUS: BLOCKED
-
-EPIC: EPIC-009
-
-FEATURE: FEAT-009.1
-
-SIZE: M
-
-DEPENDS ON: TASK-002, TASK-011, DEC-020, DEC-023
-
-## CONTEXTO
-
-O README já mostra como restaurar e compilar, e `docs/backend-configuration.md` cobre banco, JWT e migrations. Falta o passo a passo completo para rodar o sistema e executar os testes.
-
-## OBJETIVO
-
-Documentar o setup reproduzível do ambiente sem incluir secrets.
-
-## O QUE VOCÊ DEVE FAZER
-
-1. Documentar pré-requisitos de .NET, Node e PostgreSQL.
-2. Documentar restore/install.
-3. Documentar variáveis de ambiente e origem dos secrets.
-4. Documentar banco, migrations e seed.
-5. Documentar execução do backend/frontend.
-6. Documentar build, lint e testes existentes.
-7. Documentar troubleshooting básico.
-8. Validar os comandos em ambiente controlado.
-
-## ONDE TRABALHAR
-
-- `README.md`
-- `docs/setup.md` ou documento equivalente
-
-## NÃO FAÇA
-
-- Não documentar comando inexistente.
-- Não includer senha, connection string real ou key.
-- Docker só para desenvolvimento e testes, conforme DEC-020.
-- Não alterar a especificação.
-
-## REGRAS TÉCNICAS
-
-- Comandos devem refletir o repositório real.
-- `npm test` só deve ser documentado após TASK-015.
-- Setup de banco segue DEC-020/023.
-
-## CRITÉRIOS DE ACEITE
-
-- [ ] Setup permite reproduzir o projeto.
-- [ ] Variáveis e secrets estão descritos por nome.
-- [ ] Banco e migrations possuem comandos reais.
-- [ ] Testes e build possuem comandos reais.
-- [ ] Nenhum secret está no documento.
-
-## TESTES OBRIGATÓRIOS
-
-- Executar setup em ambiente limpo ou registrar `NOT_EXECUTED`.
-- Revisar todos os comandos contra manifests reais.
-
-## COMO VALIDAR
-
-```text
-dotnet restore EnterpriseManagement.slnx
-dotnet build EnterpriseManagement.slnx
-npm ci
-npm run lint
-npm run build
-```
-
-## EVIDÊNCIAS
-
-- README atualizado.
-- Log de setup.
-- Lista de comandos verificados.
-
-## DEFINITION OF DONE
-
-- [ ] Setup reproduzível.
-- [ ] Comandos reais documentados.
-- [ ] Segredos protegidos.
-
-## PRÓXIMA TASK
-
-TASK-057 — Documentar API, arquitetura e decisões.
-
-# TASK-057 — Documentar API, arquitetura e decisões
-
-STATUS: BLOCKED
-
-EPIC: EPIC-009
-
-FEATURE: FEAT-009.1
-
-SIZE: M
-
-DEPENDS ON: TASK-001, TASK-004, TASK-022, TASK-028, TASK-033, TASK-038, TASK-045, TASK-049
-
-## CONTEXTO
-
-A documentação atual cobre apenas a intenção inicial do frontend. A API, o modelo relacional, RBAC, decisões e operação precisam ser documentados junto com o código.
-
-## OBJETIVO
-
-Manter documentação técnica coerente com a implementação e com a especificação.
-
-## O QUE VOCÊ DEVE FAZER
-
-1. Documentar arquitetura e responsabilidades dos cinco projetos.
-2. Documentar as 24 rotas, auth, request, response e erros.
-3. Documentar schema, relationships, soft delete e refresh token.
-4. Documentar decisões aprovadas esuggestions.
-5. Documentar segurança, CORS, rate limit, headers e secrets.
-6. Gerar OpenAPI atualizado.
-7. Corrigir `docs/architecture.md` quando necessário.
-
-## ONDE TRABALHAR
-
-- `docs/architecture.md`
-- `docs/api.md`
-- `docs/decisions/`
-- OpenAPI gerado pela API
-- README
-
-## NÃO FAÇA
-
-- Não documentar endpoint inexistente como concluído.
-- Não esconder decisão pendente.
-- Não expor token ou senha em exemplo.
-- Não substituir a especificação.
-
-## REGRAS TÉCNICAS
-
-- Documentação deve refletir o código real.
-- Requisitos confirmados e decisões devem ser distinguíveis.
-- APIs devem ter autorização e erros documentados.
-
-## CRITÉRIOS DE ACEITE
-
-- [ ] Todas as rotas têm documentação.
-- [ ] Schema e relationships estão documentados.
-- [ ] DECs têm status e impacto.
-- [ ] OpenAPI é gerado e conferido.
-- [ ] README e architecture estão coerentes.
-
-## TESTES OBRIGATÓRIOS
-
-- Validar OpenAPI.
-- Conferir links e IDs.
-- Comparar rotas documentadas com endpoints implementados.
-
-## COMO VALIDAR
-
-```text
-dotnet build EnterpriseManagement.slnx
-npm run build
-```
-
-A validação do OpenAPI deve usar o mecanismo aprovado na TASK-004/005.
-
-## EVIDÊNCIAS
-
-- Documentos versionados.
-- OpenAPI gerado.
-- Relatório de revisão.
-
-## DEFINITION OF DONE
-
-- [ ] API documentada.
-- [ ] Arquitetura atualizada.
-- [ ] Decisões rastreáveis.
-
-## PRÓXIMA TASK
-
-TASK-058 — Criar pipeline CI/CD.
-
-# TASK-058 — Criar pipeline CI/CD
-
-STATUS: BLOCKED
-
-EPIC: EPIC-009
-
-FEATURE: FEAT-009.2
-
-SIZE: M
-
-DEPENDS ON: DEC-021, TASK-014, TASK-015, TASK-052, TASK-053, TASK-054, TASK-055
-
-## CONTEXTO
-
-Não existe workflow de CI/CD. A plataforma aprovada é o GitHub Actions (DEC-021).
-
-## OBJETIVO
-
-Automatizar restore, build, lint e testes na plataforma aprovada, com promotion gate.
-
-## O QUE VOCÊ DEVE FAZER
-
-1. Registrar decisão de plataforma.
-2. Fixar versões de runtime e Node.
-3. Configurar restore de NuGet e `npm ci`.
-4. Executar backend build e tests.
-5. Executar frontend lint, tests e build.
-6. Executar E2E quando o ambiente estiver disponível.
-7. Configurar artifacts, logs e secrets de CI.
-8. Bloquear promoção quando uma etapa obrigatória falhar.
-
-## ONDE TRABALHAR
-
-- `.github/workflows/` (hoje `.github` é um arquivo vazio e precisa virar pasta)
-- Scripts de CI
-- Documentação de secrets
-
-## NÃO FAÇA
-
-- Não trocar o GitHub Actions por outra plataforma sem nova decisão.
-- Não publicar produção.
-- Não exibir secrets nos logs.
-- Não remover etapa que falha.
-
-## REGRAS TÉCNICAS
-
-- Build, testes, lint e frontend build são gates.
-- A plataforma é DEC-021.
-- Versões são DEC-022.
-
-## CRITÉRIOS DE ACEITE
-
-- [ ] Pipeline executa todos os comandos reais.
-- [ ] Falha de qualquer gate bloqueia promoção.
-- [ ] Secrets usam mechanism da plataforma.
-- [ ] Artefatos e logs são preservados.
-- [ ] Plataforma e promotion estão documentados.
-
-## TESTES OBRIGATÓRIOS
-
-- Pipeline em branch de validação.
-- Falha proposital de um comando, se seguro.
-- Verificação de secrets nos logs.
-
-## COMO VALIDAR
-
-Os comandos executados pelo pipeline devem ser os mesmos documentados no repositório:
-
-```text
-dotnet restore EnterpriseManagement.slnx
-dotnet build EnterpriseManagement.slnx
-dotnet test EnterpriseManagement.slnx
-npm ci
-npm run lint
-npm test
-npm run build
-npx playwright test
-```
-
-## EVIDÊNCIAS
-
-- URL/log do pipeline.
-- Matriz de jobs.
-- Resultado de cada gate.
-
-## DEFINITION OF DONE
-
-- [ ] CI configurado.
-- [ ] Gates executados.
-- [ ] Promotion bloqueada em falha.
-
-## PRÓXIMA TASK
-
-TASK-059 — Executar release checklist e smoke tests.
-
-# TASK-059 — Executar release checklist e smoke tests
-
-STATUS: BLOCKED
-
-EPIC: EPIC-009
-
-FEATURE: FEAT-009.3
-
-SIZE: M
-
-DEPENDS ON: TASK-052, TASK-053, TASK-054, TASK-055, TASK-056, TASK-057, TASK-058, DEC-017, DEC-021, DEC-023
-
-## CONTEXTO
-
-O critério global exige build, testes, lint, documentação, evidências, APIs documentadas, segurança validada e release publicada. O pipeline publica os artefatos de build e teste. A publicação em produção fica fora do escopo até a escolha da hospedagem (DEC-021).
-
-## OBJETIVO
-
-Executar o checklist de release e smoke tests sem declarar sucesso por build isolado.
-
-## O QUE VOCÊ DEVE FAZER
-
-1. Confirmar build de backend e frontend.
-2. Confirmar testes, lint e E2E ou registrar `NOT_EXECUTED`.
-3. Confirmar findings de segurança.
-4. Confirmar migrations em ambiente aprovado.
-5. Executar smoke de Login, Users, Clients, Products, Orders e Dashboard.
-6. Confirmar docs e OpenAPI.
-7. Registrar rollback e recuperação.
-8. Emitir decisão go/no-go.
-
-## ONDE TRABALHAR
-
-- Checklist de release
-- Ambiente de staging/aprovado
-- Playwright/smoke tests
-- Documentação de release
-
-## NÃO FAÇA
-
-- Não publicar em provider não aprovado.
-- Não apagar banco.
-- Não ignorar finding alto.
-- Não declarar PASS sem evidência.
-
-## REGRAS TÉCNICAS
-
-- Os seis fluxos da especificação precisam ser verificados.
-- Migrations e ambiente seguem DEC-023.
-- Release target segue DEC-021.
-
-## CRITÉRIOS DE ACEITE
-
-- [ ] Cada gate tem resultado e evidência.
-- [ ] Seis fluxos são verificados.
-- [ ] Findings têm decisão.
-- [ ] Rollback está documentado.
-- [ ] Go/no-go é explícito.
-
-## TESTES OBRIGATÓRIOS
-
-- Smoke tests dos seis fluxos.
-- Build/test/lint/security gates.
-- Verificação de migrations.
-
-## COMO VALIDAR
-
-```text
-dotnet build EnterpriseManagement.slnx
-dotnet test EnterpriseManagement.slnx
-npm run lint
-npm test
-npm run build
-npx playwright test
-```
-
-## EVIDÊNCIAS
-
-- Checklist assinado.
-- Logs de comandos.
-- Reports E2E.
-- Findings e decisões.
-- Resultado go/no-go.
-
-## DEFINITION OF DONE
-
-- [ ] Release checklist executado.
-- [ ] Evidências anexadas.
-- [ ] Decisão de release registrada.
-
-## PRÓXIMA TASK
-
-TASK-060 — Fechar rastreabilidade e readiness.
-
-# TASK-060 — Fechar rastreabilidade e readiness
-
-STATUS: BLOCKED
-
-EPIC: EPIC-009
-
-FEATURE: FEAT-009.3
-
-SIZE: S
-
-DEPENDS ON: TASK-059
-
-## CONTEXTO
-
-O projeto precisa manter a cadeia Specification → Epic → Feature → Task → Code → Test → Verification. Findings e decisões não podem desaparecer no fechamento.
-
-## OBJETIVO
-
-Auditar a rastreabilidade e emitir o estado final do projeto sem transformar ausência de evidência em PASS.
-
-## O QUE VOCÊ DEVE FAZER
-
-1. Conferir se cada requisito da especificação possui task e teste.
-2. Conferir o status das tasks e dependências.
-3. Listar criteria NOT_VERIFIED, FAIL e NEEDS_REVIEW.
-4. Conferir decisões pendentes e findings abertos.
-5. Conferir links de verification reports.
-6. Emitir readiness final e próxima ação.
-
-## ONDE TRABALHAR
-
-- `docs/DEVELOPMENT_BACKLOG.md`
-- `docs/verification/`
-- Relatórios de testes e release
-
-## NÃO FAÇA
-
-- Não implementar correções.
-- Não marcar PASS por ausência de evidência.
-- Não apagar findings.
-- Não transformar melhoria opcional em bloqueio.
-
-## REGRAS TÉCNICAS
-
-- PASS exige todos os critérios obrigatórios comprovados.
-- NEEDS_REVIEW significa evidência insuficiente.
-- FAIL significa critério obrigatório quebrado.
-- Code quality é separado de aceite.
-
-## CRITÉRIOS DE ACEITE
-
-- [ ] Nenhum requisito explícito fica sem rastreabilidade.
-- [ ] Tasks concluídas têm verificação.
-- [ ] Falhas e decisões abertas estão visíveis.
-- [ ] Relatório final tem próxima ação.
-
-## TESTES OBRIGATÓRIOS
-
-- Revisão de matriz e relatórios.
-- Não criar novos testes de runtime nesta task.
-
-## COMO VALIDAR
-
-- Usar `git status`, leitura de docs e relatórios existentes.
-- Não executar comandos destrutivos.
-
-## EVIDÊNCIAS
-
-- Matriz final.
-- Relatório de status.
-- Lista de findings/decisions.
-
-## DEFINITION OF DONE
-
-- [ ] Rastreabilidade conferida.
-- [ ] Status final honesto.
-- [ ] Próxima ação identificada.
-
-## PRÓXIMA TASK
-
-Nenhuma. Aguardar decisão do responsável pelo release.
-
-## Decisions Made
-
-As decisões abaixo foram aprovadas para este projeto de portfolio e estão registradas em `docs/decisions/`. Elas complementam a especificação; não alteram os requisitos explícitos. O índice completo e as racionalizações estão em [`docs/decisions/README.md`](decisions/README.md).
-
-| ID      | Decision                                                       | Impact                             | Status   |
-| ------- | -------------------------------------------------------------- | ---------------------------------- | -------- |
-| DEC-001 | Formato de erro, status codes e payload de validação           | Todos os endpoints, frontend e E2E | APPROVED |
-| DEC-002 | Query e response de paginação/filtros                          | Todas as listas e telas            | APPROVED |
-| DEC-003 | DTOs, required, lengths, email, datas e response fields        | Contratos de API                   | APPROVED |
-| DEC-004 | Entidades que possuem soft delete                              | EF queries, migrations e DELETE    | APPROVED |
-| DEC-005 | Delete behavior de Client/Product com Order/OrderItem          | Integridade referencial            | APPROVED |
-| DEC-006 | PF/PJ, documento, normalização e unicidade                     | Client DTOs, API e UI              | APPROVED |
-| DEC-007 | Tipo, escala, moeda e rounding                                 | Product e Order totals             | APPROVED |
-| DEC-008 | Transições e reversibilidade dos status                        | Order state machine                | APPROVED |
-| DEC-009 | Quantidade, snapshot, edição, atomicidade e concorrência       | OrderItem e criação de Order       | APPROVED |
-| DEC-010 | Password policy, email unique, roles, bootstrap e último ADMIN | User e login                       | APPROVED |
-| DEC-011 | Algoritmo, issuer, audience e signing key                      | JWT                                | APPROVED |
-| DEC-012 | Rotação, reuso, logout e efeito de senha/role/delete           | Refresh token                      | APPROVED |
-| DEC-013 | Storage e uso de tokens no frontend                            | Segurança da SPA                   | APPROVED |
-| DEC-014 | Origens CORS por ambiente                                      | Integração browser/API             | APPROVED |
-| DEC-015 | Limite, janela e resposta de rate limiting                     | Segurança e abuso                  | APPROVED |
-| DEC-016 | Headers e postura HTTPS/HSTS                                   | Transporte e headers               | APPROVED |
-| DEC-017 | Cards, período, métricas e estados do Dashboard                | Dashboard                          | APPROVED |
-| DEC-018 | Paths, layout, loading, empty, error e navegação               | Frontend                           | APPROVED |
-| DEC-019 | Controllers                                                    | API e composition root             | APPROVED |
-| DEC-020 | Banco de teste e métrica de cobertura                          | Testes de integração/E2E           | APPROVED |
-| DEC-021 | Plataforma de CI/CD e destino de release                       | Automation e promoção              | APPROVED |
-| DEC-022 | Versões de .NET, Node, React e pacotes                         | Build e CI                         | APPROVED |
-| DEC-023 | Connection string, migrations, seed e promoção de schema       | Banco e ambiente                   | APPROVED |
-| DEC-024 | Logs, correlation ID e evidência/auditoria                     | Observabilidade e QA               | APPROVED |
-
-### Decisões já confirmadas pela especificação
-
-- Roles: ADMIN e OPERATOR.
-- Clientes: PF e PJ.
-- Produtos sem estoque no MVP.
-- Status: Pendente, Concluído e Cancelado.
-- Dashboard apenas com indicadores.
-- Soft delete aprovado, com escopo a detalhar.
-- JWT com 15 minutos e claims `sub`, `email`, `role`.
-- Refresh token com sete dias, persistido e revogável.
-
-## API Contract Summary
-
-O formato final dos campos e erros depende de DEC-001 a DEC-003. A tabela preserva as rotas e a matriz de autorização que são requisitos da especificação.
-
-| Método e rota                   | Autorização                   | Regra principal                 |
-| ------------------------------- | ----------------------------- | ------------------------------- |
-| `POST /api/auth/login`          | Pública                       | Credenciais e emissão de sessão |
-| `POST /api/auth/refresh`        | Token/sessão conforme DEC-012 | Renovação e revogação           |
-| `POST /api/auth/logout`         | Token/sessão conforme DEC-012 | Revogação                       |
-| `GET /api/users`                | ADMIN                         | Lista paginada                  |
-| `GET /api/users/{id}`           | ADMIN                         | Detalhe                         |
-| `POST /api/users`               | ADMIN                         | Create e hash BCrypt            |
-| `PUT /api/users/{id}`           | ADMIN                         | Update                          |
-| `DELETE /api/users/{id}`        | ADMIN                         | Soft delete aprovado            |
-| `GET /api/clients`              | ADMIN/OPERATOR                | Lista paginada                  |
-| `GET /api/clients/{id}`         | ADMIN/OPERATOR                | Detalhe                         |
-| `POST /api/clients`             | ADMIN/OPERATOR                | Create PF/PJ                    |
-| `PUT /api/clients/{id}`         | ADMIN/OPERATOR                | Update                          |
-| `DELETE /api/clients/{id}`      | ADMIN/OPERATOR                | Soft delete aprovado            |
-| `GET /api/products`             | ADMIN/OPERATOR                | Lista paginada                  |
-| `GET /api/products/{id}`        | ADMIN/OPERATOR                | Detalhe                         |
-| `POST /api/products`            | ADMIN/OPERATOR                | Create sem estoque              |
-| `PUT /api/products/{id}`        | ADMIN/OPERATOR                | Update                          |
-| `DELETE /api/products/{id}`     | ADMIN/OPERATOR                | Soft delete aprovado            |
-| `GET /api/orders`               | ADMIN/OPERATOR                | Lista paginada                  |
-| `GET /api/orders/{id}`          | ADMIN/OPERATOR                | Detalhe com itens               |
-| `POST /api/orders`              | ADMIN/OPERATOR                | Create e total                  |
-| `PUT /api/orders/{id}`          | ADMIN/OPERATOR                | Update conforme status          |
-| `PATCH /api/orders/{id}/status` | ADMIN/OPERATOR                | Transição aprovada              |
-| `GET /api/dashboard`            | ADMIN/OPERATOR                | Cards/indicadores               |
-
-Não há rota DELETE de Order na especificação e nenhuma deve ser inventada.
-
-## Test and Validation Strategy
-
-### Backend
-
-- xUnit para domínio e aplicação.
-- Testes de integração para EF Core, PostgreSQL, endpoints, auth e RBAC.
-- Banco de teste isolado conforme DEC-020.
-- Casos obrigatórios: happy path, input inválido, unauthorized, forbidden, not found, duplicate e estado inválido.
-
-### Frontend
-
-- Vitest e React Testing Library.
-- Testes de services, hooks, forms, routes, loading, empty, error e success.
-- `npm test` somente após TASK-015.
-
-### E2E
-
-- Playwright.
-- Fluxos: Login, Users, Clients, Products, Orders e Dashboard.
-- Dados e ambiente isolados.
-- `npx playwright test` somente após TASK-015.
-
-### Comandos atuais
-
-```text
-dotnet build EnterpriseManagement.slnx
-dotnet test EnterpriseManagement.slnx
-npm run lint
-npm run build
-```
-
-`npm test` e `npx playwright test` não são scripts atuais; devem ser adicionados pela TASK-015.
-
-## Dependency Graph and Critical Path
-
-```text
-TASK-001 Decisions
-        ↓
-TASK-002/003 Configuration and EF
-        ↓
-TASK-004 API contracts
-        ↓
-TASK-006..010 Domain and persistence
-        ↓
-TASK-011 Migration
-        ↓
-TASK-016..024 Authentication and security
-        ↓
-TASK-026..040 Users, Clients, Products
-        ↓
-TASK-041..047 Orders
-        ↓
-TASK-048..051 Dashboard
-        ↓
-TASK-052..055 Quality and security
-        ↓
-TASK-056..060 Documentation, CI/CD and release
-```
-
-Clients e Products podem ser trabalhados em paralelo depois da Foundation e das decisões de segurança. Orders depende dos contratos e relacionamentos de ambos.
-
-## Execution Roadmap
-
-| Fase              | Tasks               | Saída                                           |
-| ----------------- | ------------------- | ----------------------------------------------- |
-| 0. Decisões       | TASK-001            | Decisões aprovadas ou bloqueadas explicitamente |
-| 1. Foundation     | TASK-002 a TASK-015 | Configuração, banco, shell e testes             |
-| 2. Auth           | TASK-016 a TASK-025 | Login, JWT, refresh/logout, RBAC e UI auth      |
-| 3. Core resources | TASK-026 a TASK-040 | Users, Clients e Products                       |
-| 4. Orders         | TASK-041 a TASK-047 | Pedidos consistentes e testados                 |
-| 5. Dashboard      | TASK-048 a TASK-051 | Cards e indicadores                             |
-| 6. Quality        | TASK-052 a TASK-055 | Testes, E2E e hardening                         |
-| 7. Release        | TASK-056 a TASK-060 | Docs, CI/CD, smoke e readiness                  |
-
-## Vertical Slices
-
-1. **Foundation:** configuração, schema e shell executável.
-2. **Authentication:** login, refresh, logout e RBAC.
-3. **Users:** ADMIN gerencia usuários.
-4. **Clients:** ADMIN/OPERATOR gerenciam PF/PJ.
-5. **Products:** ADMIN/OPERATOR mantêm catálogo sem estoque.
-6. **Orders:** criação, itens, total e status.
-7. **Dashboard:** indicadores autorizados.
-8. **Hardening/Release:** auditoria, E2E, docs e pipeline.
-
-Cada slice deve terminar com build/teste/demo ou com `NOT_EXECUTED` explicitamente justificado.
-
-## Traceability Matrix
-
-| Requirement                                      | Epic         | Feature          | Tasks                                                                              | Planned tests                                  |
-| ------------------------------------------------ | ------------ | ---------------- | ---------------------------------------------------------------------------------- | ---------------------------------------------- |
-| React + TypeScript + .NET + EF Core + PostgreSQL | EPIC-001     | FEAT-001.1–001.6 | TASK-002, TASK-003, TASK-006–015                                                   | TEST-INFRA-001                                 |
-| Login                                            | EPIC-002     | FEAT-002.1       | TASK-016, TASK-018, TASK-024                                                       | TEST-AUTH-001, TEST-E2E-001                    |
-| Users                                            | EPIC-003     | FEAT-003.1–003.3 | TASK-026–030                                                                       | TEST-USERS-001, TEST-E2E-002                   |
-| Clients PF/PJ                                    | EPIC-004     | FEAT-004.1–004.3 | TASK-031–035                                                                       | TEST-CLIENTS-001, TEST-E2E-003                 |
-| Products sem estoque                             | EPIC-005     | FEAT-005.1–005.3 | TASK-036–040                                                                       | TEST-PRODUCTS-001, TEST-E2E-004                |
-| Orders/status                                    | EPIC-006     | FEAT-006.1–006.4 | TASK-041–047                                                                       | TEST-ORDERS-001, TEST-ORDERS-002, TEST-E2E-005 |
-| Dashboard                                        | EPIC-007     | FEAT-007.1–007.3 | TASK-048–051                                                                       | TEST-DASH-001, TEST-E2E-006                    |
-| JWT                                              | EPIC-002     | FEAT-002.2       | TASK-017, TASK-022, TASK-025                                                       | TEST-AUTH-002                                  |
-| Refresh/logout                                   | EPIC-002     | FEAT-002.3       | TASK-019–021, TASK-025                                                             | TEST-AUTH-003, TEST-AUTH-004                   |
-| RBAC                                             | EPIC-002     | FEAT-002.4       | TASK-022, TASK-025, endpoint tasks                                                 | TEST-RBAC-001                                  |
-| Paginação/filtros                                | EPIC-001–007 | FEAT-001.4       | TASK-004 e consultas                                                               | TEST-PAGING-001                                |
-| Soft delete                                      | EPIC-001     | FEAT-001.3       | TASK-006, TASK-010, TASK-011                                                       | TEST-DB-001                                    |
-| BCrypt                                           | EPIC-002     | FEAT-002.1       | TASK-016, TASK-018, TASK-025                                                       | TEST-AUTH-001                                  |
-| HTTPS/CORS/rate limit/headers                    | EPIC-001/002 | FEAT-001.4/002.6 | TASK-005, TASK-055                                                                 | TEST-SEC-001                                   |
-| Testes                                           | EPIC-008     | FEAT-008.1–008.4 | TASK-014, TASK-015, TASK-025, TASK-030, TASK-035, TASK-040, TASK-047, TASK-051–055 | Todos os testes planejados                     |
-| Docs/API                                         | EPIC-009     | FEAT-009.1       | TASK-056, TASK-057                                                                 | TEST-DOC-001                                   |
-| CI/CD                                            | EPIC-009     | FEAT-009.2       | TASK-058                                                                           | TEST-CI-001                                    |
-| Release                                          | EPIC-009     | FEAT-009.3       | TASK-059, TASK-060                                                                 | Release checklist                              |
-
-## Risk Register
-
-| ID    | Risk                                              | Impact | Probability | Mitigation                          | Trigger                            |
-| ----- | ------------------------------------------------- | ------ | ----------- | ----------------------------------- | ---------------------------------- |
-| R-001 | Contratos ambíguos geram incompatibilidade API/UI | HIGH   | HIGH        | TASK-001, DEC-001–003               | DTO implementado sem aprovação     |
-| R-002 | Soft delete/delete behavior corrompe Orders       | HIGH   | MEDIUM      | DEC-004/005 e testes de relação     | DELETE com referência              |
-| R-003 | Refresh token reutilizado ou storage inseguro     | HIGH   | MEDIUM      | DEC-012/013 e testes de revogação   | Refresh após logout                |
-| R-004 | Autorização apenas no frontend                    | HIGH   | MEDIUM      | TASK-022 e TEST-RBAC-001            | Endpoint retorna 200 indevidamente |
-| R-005 | Dependências vulneráveis chegam ao release        | HIGH   | HIGH        | TASK-055                            | Scanner retorna high               |
-| R-006 | Banco de teste/migration indisponível             | HIGH   | HIGH        | TASK-011, DEC-020/023               | Testes de integração não executam  |
-| R-007 | Total/status de Order inconsistente               | HIGH   | MEDIUM      | DEC-007–009, TASK-043/044           | Total diverge do banco             |
-| R-008 | Único desenvolvedor perde contexto                | MEDIUM | MEDIUM      | Backlog, dependências e verificação | Task sem evidência                 |
-| R-009 | CI inexistente permite regressão                  | MEDIUM | HIGH        | TASK-058                            | Mudança sem pipeline               |
-| R-010 | Versões locais não funcionam no CI                | MEDIUM | MEDIUM      | DEC-022                             | Build local passa e CI falha       |
-
-## Definition of Done
-
-Uma task só pode estar `DONE` quando:
-
-- [ ] Todos os critérios obrigatórios estiverem comprovados.
-- [ ] Testes relevantes tiverem sido executados.
-- [ ] Build/lint aplicáveis tiverem resultado.
-- [ ] Evidência for reproduzível.
-- [ ] Dependências e documentação estiverem atualizadas.
-- [ ] Secrets não estiverem expostos.
-- [ ] Os critérios de aceite tiverem sido conferidos e o `STATUS.md` atualizado.
-- [ ] O relatório não tiver FAIL ou NEEDS_REVIEW sem próxima ação.
-
-## Final Project Checklist
-
-### Foundation
-
-- [ ] Decisões registradas.
-- [ ] Packages e ambiente configurados.
-- [ ] EF Core/PostgreSQL e migration funcionando.
-- [ ] API pipeline seguro.
-- [ ] SPA shell e API client functioning.
-
-### Product
-
-- [ ] Auth e RBAC funcionando.
-- [ ] Users, Clients, Products, Orders e Dashboard implementados.
-- [ ] Paginação, filtros, soft delete e erros conforme decisões.
-
-### Quality
-
-- [ ] xUnit, integração, Vitest/RTL e Playwright configurados.
-- [ ] Casos positivos e negativos testados.
-- [ ] Segurança e dependências auditadas.
-
-### Release
-
-- [ ] README, setup, API, architecture e decisões documentados.
-- [ ] CI/CD executa gates reais.
-- [ ] Migrations, smoke tests, rollback e evidências concluídos.
-- [ ] Release readiness decidido explicitamente.
-
-**Andamento atual:** ver [STATUS.md](STATUS.md).
-
-<!-- END -->
+| Antes | Agora |
+| --- | --- |
+| TASK-001 | concluída |
+| TASK-002 | EMS-1, EMS-2 |
+| TASK-003 | EMS-11 |
+| TASK-004 | EMS-8, EMS-27 |
+| TASK-005 | EMS-8, EMS-16, EMS-17, EMS-18 |
+| TASK-006 | EMS-7 |
+| TASK-007 | EMS-25 |
+| TASK-008 | EMS-35 |
+| TASK-009 | EMS-37 |
+| TASK-010 | EMS-7, EMS-26, EMS-35, EMS-38 |
+| TASK-011 | EMS-1, EMS-7, EMS-26, EMS-35, EMS-38 |
+| TASK-012 | EMS-20 |
+| TASK-013 | EMS-21 |
+| TASK-014 | EMS-4, EMS-11 |
+| TASK-015 | EMS-19, EMS-24 |
+| TASK-016 | EMS-4 |
+| TASK-017 | EMS-6 |
+| TASK-018 | EMS-9, EMS-10, EMS-11, EMS-13 |
+| TASK-019 | EMS-12 |
+| TASK-020 | EMS-13 |
+| TASK-021 | EMS-14 |
+| TASK-022 | EMS-15 |
+| TASK-023 | EMS-22 |
+| TASK-024 | EMS-23 |
+| TASK-025 | EMS-4, EMS-6 e EMS-9 a EMS-24 |
+| TASK-026 | EMS-33 |
+| TASK-027 | EMS-32 |
+| TASK-028 | EMS-32, EMS-33 |
+| TASK-029 | EMS-34 |
+| TASK-030 | EMS-32 a EMS-34 |
+| TASK-031 | EMS-25, EMS-26 |
+| TASK-032 | EMS-26 a EMS-28 |
+| TASK-033 | EMS-26 a EMS-28 |
+| TASK-034 | EMS-29, EMS-30 |
+| TASK-035 | EMS-25 a EMS-31, EMS-38 |
+| TASK-036 | EMS-35 |
+| TASK-037 | EMS-35, EMS-38 |
+| TASK-038 | EMS-35 |
+| TASK-039 | EMS-36 |
+| TASK-040 | EMS-35, EMS-36, EMS-38 |
+| TASK-041 | EMS-37 |
+| TASK-042 | EMS-39 |
+| TASK-043 | EMS-38 |
+| TASK-044 | EMS-37, EMS-40 |
+| TASK-045 | EMS-38 a EMS-40 |
+| TASK-046 | EMS-41, EMS-42 |
+| TASK-047 | EMS-37 a EMS-42 |
+| TASK-048 | EMS-43 |
+| TASK-049 | EMS-43 |
+| TASK-050 | EMS-44 |
+| TASK-051 | EMS-43, EMS-44 |
+| TASK-052 | EMS-45 |
+| TASK-053 | EMS-45 |
+| TASK-054 | EMS-24, EMS-31, EMS-34, EMS-36, EMS-42, EMS-44 |
+| TASK-055 | EMS-2, EMS-45 |
+| TASK-056 | EMS-3, EMS-47 |
+| TASK-057 | EMS-47 |
+| TASK-058 | EMS-5, EMS-19, EMS-46 |
+| TASK-059 | EMS-48 |
+| TASK-060 | EMS-48 |

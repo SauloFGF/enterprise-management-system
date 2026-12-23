@@ -11,6 +11,8 @@ Comece por aqui, mesmo sem nenhum contexto anterior.
 ## Regras
 
 - Trabalhe em uma tarefa por vez e respeite as dependências do backlog.
+- Trate cada tarefa como em um time: eu desenvolvo, e você faz o papel de quem tira dúvidas da tarefa e revisa o pull request.
+- As decisões citam números antigos, como TASK-014. A tabela no fim do backlog mostra a tarefa atual correspondente.
 - A especificação e as decisões aprovadas mandam. Se faltar uma definição, pergunte.
 - Não marque uma tarefa como concluída sem conferir os critérios de aceite.
 - Não coloque senhas, chaves ou o arquivo `.env` no repositório.
