@@ -83,3 +83,4 @@ npm run dev
 - [Architecture](docs/architecture.md)
 - [Decisions](docs/decisions/README.md)
 - [Plano de Aprendizado](docs/LEARNING_PLAN.md)
+- [Onde o projeto está e próximos passos](docs/STATUS.md)
